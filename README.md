@@ -23,14 +23,36 @@ Ce qu'il y a à l'écran :
   autres disparaissent de la liste.
   6 favorites en bas de l'écran, et on zappe avec ▲ ▼, comme sur une vraie télé.
 - **Une tuile « Séries »** qui regroupe des sources gratuites et légales de séries syriennes et libanaises :
-  Dubai+, les chaînes YouTube officielles de Bab al-Hara et Shoof Drama, MTV Lebanon, Aflamuna…
+  Dubai+, et les chaînes YouTube officielles des producteurs : Bab al-Hara, Golden Line (Bayt Jaddi,
+  Al-Ghirbal, Khatoon…), Shoof Drama, Kaband, Sama Art (Dayaa Dayaa), Phoenix Pictures, MTV Lebanon. Près de
+  140 séries complètes, chacune avec son image.
+- **Les youtubeurs connus, par pays**, dans une rubrique « Youtubeurs » de la tuile « Séries » : on choisit
+  le pays (Syrie, Liban, Jordanie, Égypte, Irak, Palestine), puis le youtubeur. Pas de chaînes de jeux vidéo. En Syrie : Barhom Maarawi et
+  ses frères, Shadi, Mazen, Majd Alzakout, Fatima Tellawi (affaires criminelles)… Leurs dernières vidéos,
+  sans compte et sans les « shorts ».
+- **La musique du Moyen-Orient, par pays**, dans une rubrique « Musique » : 260 artistes,
+  des grands noms d'hier aux artistes d'aujourd'hui (Fairuz, Farid Al Atrash, Fadel Shaker,
+  Assala, Georges Wassouf, Amr Diab, Kadim Al Sahir, Majid Al Mohandis, Mohammed Assaf, Adham
+  Nabulsi, Hussain Al Jassmi…), de 20 à 50 par pays, le Golfe, et un « Mix » des grands labels (Rotana, Platinum Records, Mazzika…). Seulement des
+  clips entiers : les teasers, coulisses et vidéos de moins de 100 secondes sont écartés tout seuls.
+  Les légendes qui n'ont pas de chaîne de clips (Sabah Fakhri, Oum Kalthoum, Asmahan, Wadih El Safi,
+  Nazem Al Ghazali, Talal Maddah, Rim Banna…) sont là aussi, en tête de leur pays, avec leurs albums
+  officiels (plus de 300 au total) : on choisit un album, puis la chanson.
+- **Enfants** : des chaînes éducatives officielles (Ahlan Simsim, Learn with Zakaria, Adam wa Mishmish,
+  Nat Geo Abu Dhabi…).
+- **Ramadan** : les producteurs de séries ; leurs nouvelles vidéos sont rangées toutes seules par série, pour
+  retrouver les feuilletons du Ramadan dès leur mise en ligne.
+- **Pendant la lecture** : ◀ ▶ pour reculer ou avancer (10 s, puis 30 s, puis 1 min), ▲ ▼ pour la vidéo
+  précédente ou suivante. Les sous-titres français s'activent tout seuls quand la vidéo en a, et la vidéo
+  reçoit une pastille « FR ».
 - **YouTube sans compte.** Les séries et les chaînes dont le direct officiel est sur YouTube se lisent dans
   l'appli, avec le lecteur YouTube intégré, comme un invité : pas d'écran « Qui regarde ? », et rien ne se
   mélange avec les recommandations de votre profil.
 - **Les séries complètes, épisode par épisode.** Pour chaque chaîne officielle (Bab al-Hara, Shoof Drama,
   Kaband…), on choisit la série puis l'épisode, avec sa vignette. Les épisodes sont remis dans l'ordre même
-  quand YouTube les mélange, l'épisode suivant se lance tout seul, et l'appli se souvient du dernier épisode
-  regardé (« Reprendre »). ◀ ▶ pour l'épisode précédent ou suivant, OK pour la pause.
+  quand YouTube les mélange, les saisons sont séparées (« Saison 2 · Épisode 18 ») quand elles sont dans la
+  même liste, l'épisode suivant se lance tout seul, et l'appli se souvient du dernier épisode
+  regardé (« Reprendre »). ▲ ▼ pour l'épisode précédent ou suivant, ◀ ▶ pour reculer ou avancer, OK pour la pause.
 - **La citadelle d'Alep en fond**, qui change avec l'heure : aube, jour, coucher de soleil filmé, nuit étoilée.
   Les étoiles scintillent pour de vrai, enfin, pour du faux, mais elles scintillent.
 - **Ou un autre fond** : Damas (la place des Omeyyades et son épée, le souk Hamidiyé, la mosquée des Omeyyades,
@@ -189,6 +211,7 @@ puis de recompiler (voir plus bas).
 | donner un joli logo maison à une appli | `index.html`, liste `APPS` (le paquet Android se trouve dans l'adresse de l'appli sur le Play Store) |
 | mettre mes photos en fond | déposez-les dans `app/assets/www/img/`, puis ajoutez un thème dans `THEMES` (photos de jour, photos de nuit), le lieu et l'auteur dans `PHOTOS`, et son nom dans `BGS` |
 | ajouter des séries | `index.html`, liste `SERIES` (une appli, une chaîne YouTube ou un site) |
+| ajouter un youtubeur ou un artiste | `index.html`, liste `SERIES` : une ligne avec `k:'y'` (youtubeur) ou `k:'m'` (musique), le pays dans `p` (`sy`, `lb`, `jo`, `eg`, `iq`, `ps`, `kh` Golfe, `mx` labels) ; `k:'e'` pour Enfants, `k:'r'` pour Ramadan et l'identifiant de sa chaîne dans `ytu` (`UC…`) ; pour une légende sans chaîne de clips, `alb:'UC…'` et la liste de ses albums dans `series-yt.js` ; un nouveau pays s'ajoute dans `SPAYS` |
 | ajouter une série complète d'une chaîne YouTube | `series-yt.js` : l'identifiant de la playlist, le titre en français et en arabe |
 | ajouter une chaîne qui n'est en direct que sur YouTube | `channels.js` : laissez `u` vide et mettez l'adresse de la chaîne dans `yt` (`https://www.youtube.com/channel/UC…/live`) |
 
@@ -259,7 +282,7 @@ sans attendre la nuit.
 app/
   AndroidManifest.xml        une appli « écran d'accueil » (catégorie HOME), en plein écran
   src/…/MainActivity.java    une WebView qui affiche la page, plus un petit pont pour lancer les applis
-  src/…/Navigateur.java      un navigateur à pointeur, pour les sites de séries (MTV, Aflamuna…)
+  src/…/Navigateur.java      un navigateur à pointeur, pour les sites de séries (champ web de SERIES)
   assets/www/index.html      toute l'interface : horloges, météo, arches, chaînes, lecteur, réglages
   assets/www/channels.js     la liste des chaînes
   assets/www/yt.html         le lecteur YouTube sans compte : séries, épisodes dans l'ordre, lecture
@@ -318,7 +341,7 @@ French-Lebanese families:
   7-day forecast from Open-Meteo, with no API key;
 - the apps already installed on your box, picked from a list on first launch and shown as stone arches;
 - 136 free live channels (Arabic, plus two Kurdish channels from Syria) from iptv-org and Free-TV, each one tested, sorted by country or by theme, filtered by the countries you choose, with 6 favourites and ▲▼ zapping;
-- a "Series" tile with legal sources of Syrian and Lebanese drama;
+- a "Series" tile with legal sources of Syrian and Lebanese drama (about 140 full series from the producers' official YouTube channels), plus well-known YouTubers and 260 Middle Eastern music artists sorted by country (full music videos only, and the official albums of legends such as Sabah Fakhri or Umm Kulthum), educational kids' channels, and a Ramadan section that sorts producers' new uploads by series; during playback, left/right seeks and French subtitles turn on by themselves when available;
 - YouTube channels and full series play inside the app through the official embedded player, with no account (no "Who's watching?" screen): pick the series, then the episode; episodes are put back in order, the next one starts by itself, and the app remembers where you stopped;
 - reorder the app tiles with a long press on OK, then ◀ ▶;
 - the Aleppo Citadel as a background that follows the time of day, or 52 free-licensed photos of Damascus, Beirut, Lebanon and Syria.

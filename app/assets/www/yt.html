@@ -42,13 +42,20 @@ body{display:flex;align-items:center;justify-content:center}
 .ep .tx{padding:.6em .8em .8em}
 .ep .n{font-weight:700;font-size:1.15em}
 .ep .n .ar{font-size:.9em;margin-inline-start:.5em}
+.ep .n.vt{font-size:1em;line-height:1.3;height:1.3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ep .n.ar1{direction:rtl;text-align:right;font-family:'Noto Sans Arabic',sans-serif;white-space:normal;height:2.6em}
 .ep .t{font-size:.85em;opacity:.75;margin-top:.25em;line-height:1.3;height:2.6em;overflow:hidden;direction:rtl;text-align:right;font-family:'Noto Sans Arabic',sans-serif}
 .ep .badge{position:absolute;top:.6em;left:.6em;background:var(--gold);color:#1a120b;font-weight:700;font-size:.85em;padding:.25em .7em;border-radius:1em}
 .msg{margin:auto;text-align:center;font-size:1.6em;line-height:1.6}
 .msg .ar{display:block}
 .spin{width:3em;height:3em;border-radius:50%;border:.3em solid rgba(230,192,122,.25);border-top-color:var(--gold);margin:0 auto 1em;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#pf{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#000;z-index:5}
+#pf{position:absolute;left:0;top:0;width:66.6667%;height:66.6667%;transform:scale(1.5);transform-origin:0 0;border:0;visibility:hidden;background:#000;z-index:5}
+.prog{position:absolute;left:6%;right:6%;bottom:2.2em;z-index:7;display:none;background:rgba(12,9,7,.88);padding:.8em 1.2em;border-radius:1em;font-size:1.15em}
+.prog.on{display:block}.prog .bar{height:.45em;background:rgba(255,255,255,.2);border-radius:.3em;margin-top:.5em;overflow:hidden}
+.prog .fill{height:100%;background:var(--gold)}.prog .row{display:flex;justify-content:space-between}
+.frb{position:absolute;top:.6em;right:.6em;background:#1f4fa0;color:#fff;font-weight:700;font-size:.8em;width:2.4em;height:2.4em;line-height:2.4em;text-align:center;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.card{position:relative}
 .playing #pf{visibility:visible}
 .bubble{position:absolute;left:50%;bottom:2.5em;transform:translateX(-50%);z-index:6;background:rgba(12,9,7,.88);padding:.7em 1.6em;border-radius:2em;
  font-size:1.15em;white-space:nowrap;display:none;text-align:center;line-height:1.5}
@@ -71,13 +78,14 @@ body{display:flex;align-items:center;justify-content:center}
   <iframe id="pf" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen"
           sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
   <div class="bubble" id="bubble"></div>
+  <div class="prog" id="prog"><div class="row"><span id="pg-t"></span><span id="pg-s"></span></div><div class="bar"><div class="fill" id="pg-f"></div></div></div>
 </div>
 <script src="series-yt.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const EMB='https://www.youtube-nocookie.com/embed/';
-const OPTS='&rel=0&playsinline=1&iv_load_policy=3&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+const OPTS='&rel=0&playsinline=1&iv_load_policy=3&controls=0&enablejsapi=1&hl=fr&cc_lang_pref=fr&origin='+encodeURIComponent(location.origin);
 let CFG={};try{CFG=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
 const SER=(window.YT_SERIES||{})[CFG.ch]||[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -87,6 +95,8 @@ const PF=$('pf');let pInfo={},pReady=false,onInfo=null;
 function cmd(func,args){try{PF.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
 addEventListener('message',e=>{if(e.source!==PF.contentWindow)return;let d;try{d=JSON.parse(e.data)}catch(x){return}
  if(d.event==='onReady'||d.event==='initialDelivery')pReady=true;
+ if(d.event==='apiInfoDelivery'&&d.info&&d.info.captions)capInfo(d.info.captions);
+ if(d.info&&typeof d.info==='object'&&d.info.duration>0)durInfo(d.info);
  if(d.info&&typeof d.info==='object'){Object.assign(pInfo,d.info);if(onInfo)onInfo(d.info)}
  if(d.event==='onStateChange'&&typeof d.info==='number')stateChange(d.info);
  else if(d.info&&typeof d.info.playerState==='number')stateChange(d.info.playerState)});
@@ -96,7 +106,7 @@ function loadPlayer(src){pReady=false;pInfo={};PF.src=src;
 
 /* La liste des vidéos d'une playlist (ou des dernières vidéos d'une chaîne) : demandée au lecteur lui-même */
 function playlistIds(pl){
- const c=store.get('ytl:'+pl,null);if(c&&Date.now()-c.t<864e5&&c.ids.length)return Promise.resolve(c.ids);
+ const c=store.get('ytl:'+pl,null);if(c&&Date.now()-c.t<(/^UU/.test(pl)?36e5:864e5)&&c.ids.length)return Promise.resolve(c.ids);
  return new Promise((ok,ko)=>{let h=null;const to=setTimeout(()=>{if(onInfo===h)onInfo=null;ko('délai')},15000);
   // seulement la réponse du lecteur pour CETTE playlist (un message en retard d'une autre série est ignoré)
   h=i=>{if(i.playlistId===pl&&i.playlist&&i.playlist.length){clearTimeout(to);if(onInfo===h)onInfo=null;store.set('ytl:'+pl,{t:Date.now(),ids:i.playlist});ok(i.playlist)}};
@@ -117,14 +127,25 @@ const ORD={'الأولى':1,'الاولى':1,'الثانية':2,'الثالثة'
 function epNum(t){if(!t)return null;t=t.replace(/[‎‏‪-‮]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
  let m=t.match(/(?:الحلقة|الحلقه|حلقة)\s*(?:رقم\s*)?(\d{1,3})/)||t.match(/\b(?:Episode|Episod|Ep)\.?\s*(\d{1,3})\b/i);if(m)return +m[1];
  m=t.match(/(?:الحلقة|الحلقه)\s*(ال[^\s|\-–]+)/);if(m){if(/^ال[أا]خير/.test(m[1]))return 9999;if(ORD[m[1]])return ORD[m[1]]}
+ m=t.match(/(?:الحلقة|الحلقه)[^\d]{0,40}?(\d{1,3})(?!\d)/);if(m)return +m[1];   // « الحلقة الثلاثون … 30 »
  return null}
 /* Remet les épisodes dans l'ordre quand la plupart des titres ont un numéro ; sinon garde l'ordre de la chaîne */
 const PROMO=/برومو|إعلان|اعلان|\bpromo\b|trailer|teaser/i;
 function ordered(ids){let it=ids.map((v,i)=>({v,i,n:epNum(TT[v])}));
  if(it.some(x=>!PROMO.test(TT[x.v]||'')))it=it.filter(x=>!PROMO.test(TT[x.v]||''));   // sans les bandes-annonces
- const withN=it.filter(x=>x.n!==null);if(withN.length<Math.max(2,it.length*.6))return it.map((x,k)=>({...x,num:k+1}));
- withN.sort((a,b)=>a.n-b.n||a.i-b.i);const rest=it.filter(x=>x.n===null);
- return withN.map(x=>({...x,num:x.n<9999?x.n:withN.filter(y=>y.n<9999).length+1})).concat(rest.map(x=>({...x,num:null})))}
+ const seenT=new Set();it=it.filter(x=>{const t=TT[x.v];if(!t||t==='—')return true;if(seenT.has(t))return false;seenT.add(t);return true});   // un épisode mis deux fois
+ const withN=it.filter(x=>x.n!==null);if(withN.length<Math.max(2,it.length*.6))return it.map((x,k)=>({...x,num:k+1,s:0}));
+ const rest=it.filter(x=>x.n===null).map(x=>({...x,num:null,s:0}));
+ // Plusieurs saisons dans la même liste (des numéros d'épisode reviennent) : la liste les donne saison après saison ;
+ // une saison commence quand on repart à l'épisode 1 ou 2. Puis on trie chaque saison par numéro.
+ const seen=new Set();let dup=0;withN.forEach(x=>{if(x.n<9999){if(seen.has(x.n))dup++;seen.add(x.n)}});
+ let ss=0,prev=0;if(dup>=2){ss=1;withN.forEach(x=>{if(x.n<=2&&prev>=5)ss++;x.s=ss;if(x.n<9999)prev=x.n})}
+ else withN.forEach(x=>x.s=0);
+ withN.sort((a,b)=>a.s-b.s||a.n-b.n||a.i-b.i);
+ return withN.map(x=>({...x,num:x.n<9999?x.n:withN.filter(y=>y.s===x.s&&y.n<9999).length+1})).concat(rest)}
+/* « Saison 2 · Épisode 18 » quand la série a plusieurs saisons dans la même liste */
+const epFr=e=>(e.s?`Saison ${e.s} · `:'')+`Épisode ${e.num}`,epAr=e=>(e.s?`الجزء ${e.s} · `:'')+`الحلقة ${e.num}`;
+const posFr=p=>(p.s?`saison ${p.s}, `:'')+`épisode ${p.n}`,posAr=p=>(p.s?`الجزء ${p.s} · `:'')+`الحلقة ${p.n}`;
 
 /* ---------- Écrans ---------- */
 let screen='',sel=null,grid=null,focusI=0,cols=3;
@@ -136,43 +157,136 @@ const pos=store.get('ytpos',{});   // { playlist : {v: vidéo, n: numéro} } pou
 
 function showList(){screen='list';show('s-list');grid=$('l-g');cols=3;
  $('l-t').innerHTML=esc(CFG.fr)+'<span class="ar">'+esc(CFG.ar)+'</span>';
- $('l-i').innerHTML=SER.length+' séries · <span class="ar">مسلسلات</span>';
- const items=[{pl:'UU'+CFG.ch.slice(2),fr:'Dernières vidéos',ar:'أحدث الفيديوهات',latest:true}].concat(SER.map(s=>({pl:s[0],fr:s[1],ar:s[2]})));
+ const ALB=CFG.mode==='albums';   // artiste sans chaîne de clips : ses albums officiels (chansons entières)
+ $('l-i').innerHTML=ALB?SER.length+' albums · <span class="ar">ألبومات</span>':SER.length+' séries · <span class="ar">مسلسلات</span>';
+ const items=ALB?SER.map(s=>({pl:s[0],fr:s[1],ar:s[2],latest:true,album:true}))
+  :[{pl:'UU'+CFG.ch.slice(2),fr:'Dernières vidéos',ar:'أحدث الفيديوهات',latest:true}].concat(SER.map(s=>({pl:s[0],fr:s[1],ar:s[2]})));
+ const noImg=[];
  grid.innerHTML='';items.forEach(x=>{const d=document.createElement('div');d.className='card serie';const p=pos[x.pl],first=store.get('ytl:'+x.pl,null);
-  const img=p?p.v:(first&&first.ids[0]);
+  const img=p?p.v:(first&&first.ids[0])||PTH[x.pl];if(!img)noImg.push([x.pl,d]);
   d.innerHTML=`<div class="pic" style="${img?`background-image:url(https://i.ytimg.com/vi/${img}/mqdefault.jpg)`:''}">${img?'':x.latest?'▶':esc(x.ar.split(' ')[0])}</div>
-   <div class="nm">${esc(x.fr)}<span class="ar">${esc(x.ar)}</span>${p&&!x.latest?`<small>Reprendre : épisode ${p.n} · <span class="ar">متابعة الحلقة ${p.n}</span></small>`:''}</div>`;
+   ${FRP[x.pl]?'<div class="frb">FR</div>':''}<div class="nm">${esc(x.fr)}<span class="ar">${esc(x.ar)}</span>${p&&!x.latest?`<small>Reprendre : ${posFr(p)} · <span class="ar">متابعة ${posAr(p)}</span></small>`:''}</div>`;
   d.onclick=()=>openSerie(x);grid.append(d)});
- setFocus(sel?items.findIndex(x=>x.pl===sel.pl):0)}
+ setFocus(sel?items.findIndex(x=>x.pl===sel.pl):0);fillPics(noImg)}
+/* Image de chaque saison sans avoir à l'ouvrir : l'oEmbed public de la playlist donne sa première vidéo */
+const PTH=store.get('ytpth',{});
+async function fillPics(L){let i=0;
+ const worker=async()=>{while(i<L.length){const [pl,d]=L[i++];
+  try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/playlist?list='+pl));
+   if(!r.ok)continue;const m=/\/vi\/([\w-]{11})\//.exec((await r.json()).thumbnail_url||'');if(!m)continue;
+   PTH[pl]=m[1];const pic=d.querySelector('.pic');pic.style.backgroundImage=`url(https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg)`;pic.textContent=''}catch(e){}}};
+ await Promise.all([1,2,3,4].map(worker));store.set('ytpth',PTH)}
 
 let EPS=[],cur=-1;
 async function openSerie(x){sel=x;screen='eps';show('s-eps');grid=$('e-g');cols=4;grid.innerHTML='';EPS=[];
  $('e-t').innerHTML=esc(x.fr)+'<span class="ar">'+esc(x.ar)+'</span>';$('e-i').textContent='';
  grid.innerHTML='<div class="msg" style="grid-column:1/-1"><div class="spin"></div>Chargement des épisodes…<span class="ar">جارٍ تحميل الحلقات…</span></div>';
- try{let ids=await playlistIds(x.pl);if(x.latest)ids=ids.slice(0,48);await titles(ids);
+ try{let ids=x.ids||await playlistIds(x.pl);
+  if(x.latest&&CFG.music){ids=ids.filter(v=>!SHORT[v]).slice(0,90);await titles(ids);ids=ids.filter(v=>!BADT.test(TT[v]||'')&&!HORS.test(TT[v]||'')).slice(0,64);
+   if(sel!==x)return;grid.innerHTML='<div class="msg" style="grid-column:1/-1"><div class="spin"></div>On garde seulement les clips entiers…<span class="ar">نختار الأغاني الكاملة فقط…</span></div>';
+   await probe(ids.filter(v=>!DUR[v]));ids=ids.filter(v=>DUR[v]>=100)}
+  if(x.latest)ids=ids.slice(0,48);await titles(ids);
   if(sel!==x||screen!=='eps')return;
   EPS=x.latest?ids.map((v,k)=>({v,i:k,num:k+1})):ordered(ids)}
  catch(e){if(sel===x)grid.innerHTML='<div class="msg" style="grid-column:1/-1">Impossible de charger cette série pour le moment.<span class="ar">تعذّر تحميل هذا المسلسل حاليًا</span></div>';return}
  drawEps()}
+/* Titre d'une vidéo (hors épisodes) : on sépare la partie en lettres latines (affichée en premier) et la partie
+   en arabe ; le nom de la chaîne, les mots-dièse et les mentions « Official Video »… sont retirés. */
+const TAGS=[/official|officiel|music|video|vid[ée]o|clip|lyrics?|audio|visuali[sz]er|exclusive|4k|hd/ig];
+function bi(t){t=(t||'').replace(/#\S+/g,' ').trim();const me=[CFG.fr,CFG.ar].filter(Boolean).map(z=>z.toLowerCase().trim());
+ const fr=[],ar=[];t.split(/\s*(?:[|｜/()\[\]«»"]|\s[-–—:]\s)\s*/)
+  .flatMap(x=>{const A=x.match(/[\u0600-\u06FF][\u0600-\u06FF\s\d.,!؟?،ـ-]*/g)||[];let L=x;A.forEach(z=>L=L.replace(z,' | '));return L.split(' | ').concat(A)})   // latin et arabe mêlés : on sépare
+  .forEach(x=>{x=x.trim().replace(/^[-–—:·.,]+\s*|\s*[-–—:·.,]+$/g,'');if(!x)return;
+  const a=(x.match(/[؀-ۿ]/g)||[]).length,l=(x.match(/[A-Za-zÀ-ÿ]/g)||[]).length;
+  if(me.includes(x.toLowerCase()))return;
+  if(l>a){if(x.replace(TAGS[0],'').replace(/[\d\s.,:!?-]/g,'').length<2)return;fr.push(x)}else if(a)ar.push(x)});
+ const u=L=>[...new Set(L)].join(' · ');let F=u(fr),A=u(ar);
+ if(!F&&!A)F=t;return{fr:F,ar:A}}
 function drawEps(){screen='eps';show('s-eps');grid=$('e-g');cols=4;const x=sel,p=pos[x.pl];
- $('e-i').innerHTML=x.latest?`${EPS.length} vidéos · <span class="ar">فيديو</span>`:`${EPS.length} épisodes · <span class="ar">حلقة</span>`;
+ $('e-i').innerHTML=x.album?`${EPS.length} chansons · <span class="ar">أغنية</span>`:x.latest?`${EPS.length} vidéos · <span class="ar">فيديو</span>`:`${EPS.length} épisodes · <span class="ar">حلقة</span>`;
  grid.innerHTML='';EPS.forEach((e,k)=>{const d=document.createElement('div');d.className='card ep';
-  const lab=x.latest||e.num===null?'Vidéo':`Épisode ${e.num}`,lar=x.latest||e.num===null?'':`<span class="ar">الحلقة ${e.num}</span>`;
+  let tx;if(x.latest||e.num===null){const b=bi(TT[e.v]);   // vidéo : son titre, en lettres latines puis en arabe
+   tx=b.fr?`<div class="n vt">${esc(b.fr)}</div><div class="t">${esc(b.ar)}</div>`:`<div class="n vt ar1">${esc(b.ar)}</div><div class="t"></div>`}
+  else tx=`<div class="n">${epFr(e)}<span class="ar">${epAr(e)}</span></div><div class="t">${esc(TT[e.v]||'')}</div>`;
   d.innerHTML=`<div class="th" style="background-image:url(https://i.ytimg.com/vi/${e.v}/mqdefault.jpg)"></div>
-   <div class="tx"><div class="n">${lab}${lar}</div><div class="t">${esc(TT[e.v]||'')}</div></div>${p&&p.v===e.v?'<div class="badge">Reprendre · متابعة</div>':''}`;
+   <div class="tx">${tx}</div>${p&&p.v===e.v?'<div class="badge">Reprendre · متابعة</div>':''}${FRV[e.v]?'<div class="frb">FR</div>':''}`;
   d.onclick=()=>play(k);grid.append(d)});
  const r=cur>=0?cur:(p?EPS.findIndex(e=>e.v===p.v):0);setFocus(Math.max(0,r))}
+
+/* ---------- Avancer / reculer : ◀ ▶ (10 s, puis 30 s, puis 1 min si on insiste) ---------- */
+let skN=0,skT=0,skAt=0,skDir=0,pgT=null;
+const fmt=t=>{t=Math.max(0,Math.floor(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+function showProg(t,d,txt){$('pg-t').textContent=fmt(t)+(d?' / '+fmt(d):'');$('pg-s').textContent=txt;
+ $('pg-f').style.width=d?Math.min(100,t/d*100)+'%':'0';$('prog').classList.add('on');clearTimeout(pgT);pgT=setTimeout(()=>$('prog').classList.remove('on'),2500)}
+function seek(dir){const now=Date.now(),d=pInfo.duration||0;
+ if(now-skAt<1500&&dir===skDir)skN++;else{skN=0;skT=pInfo.currentTime||0}
+ skAt=now;skDir=dir;const step=skN<3?10:skN<8?30:60;
+ skT=Math.max(0,Math.min(d?d-1:skT+step,skT+dir*step));cmd('seekTo',[skT,true]);
+ showProg(skT,d,(dir<0?'−':'+')+(step<60?step+' s':'1 min'))}
+
+/* ---------- Sous-titres français : activés tout seuls s'ils existent ; la vidéo (et la série) reçoit la pastille FR ---------- */
+const FRV=store.get('ytfr',{}),FRP=store.get('ytfrp',{}),CAPA={},CAPD={};
+function capAsk(){const e=EPS[cur];if(!e||live)return;cmd('loadModule',['captions'])}
+function capInfo(c){const e=EPS[cur];if(!e||screen!=='play'||CAPD[e.v])return;const tl=c.tracklist||[];if(!tl.length)return;
+ CAPD[e.v]=1;const fr=tl.find(t=>/^fr/.test(t.languageCode||'')&&t.kind!=='asr');
+ if(fr){FRV[e.v]=1;if(sel&&!sel.latest){FRP[sel.pl]=1;store.set('ytfrp',FRP)}
+  cmd('setOption',['captions','track',{languageCode:fr.languageCode}]);bubble('Sous-titres français activés · <span class="ar">ترجمة فرنسية</span>')}
+ else{delete FRV[e.v];cmd('unloadModule',['captions'])}   // pas de français : pas de sous-titres imposés
+ store.set('ytfr',FRV)}
+
+/* ---------- Musique : seulement des clips entiers (pas de teaser, coulisses, récap… ni de vidéo de moins de 100 s) ---------- */
+const BADT=/teaser|promo|trailer|\bsoon\b|subscribe|اشترك|\bbts\b|behind|making[\s-]*of|recap|snippet|coming\s*soon|reaction|interview|#?shorts|برومو|كواليس|إعلان|اعلان|تريلر|قريبا|مقابلة|لقاء|ملخص|مقطع/i;
+/* musique du Moyen-Orient seulement : les labels mélangent parfois des artistes d autres régions */
+const HORS=/lamjarred|لمجرد|douzi|دوزي|hatim ammor|حاتم عمور|lmnawar|lamnawar|لمنور|batma|بطمة|balti|بلطي|soolking|cheb |saber reba|صابر الرباعي|latifa|bouchnak|بوشناق|souad massi|سعاد ماسي|zouhair|البهاوي|ihab amir|إيهاب أمير|el kasri|القصري|serhani|السرحاني|maroc|morocc|المغرب|مغربي|الجزائر|جزائري|algérie|algeria|tunis|تونس|ليبيا|libya|libye/i;
+const SHORT=store.get('ytshort',{}),DUR=store.get('ytdur',{});
+/* durée de chaque vidéo, demandée à un petit lecteur caché (la vidéo est « préparée », pas lue) ; gardée en mémoire */
+function probe(list){return new Promise(ok=>{if(!list.length)return ok();const sl=t=>new Promise(r=>setTimeout(r,t));
+ const f=document.createElement('iframe');f.referrerPolicy='strict-origin-when-cross-origin';f.style.cssText='position:fixed;left:-3000px;top:0;width:320px;height:180px';
+ let ready=false;const h=e=>{if(e.source!==f.contentWindow)return;let d;try{d=JSON.parse(e.data)}catch(x){return}
+  if(d.event==='onReady')ready=true;const i=d.info;if(i&&i.duration>0&&i.videoData&&i.videoData.video_id)DUR[i.videoData.video_id]=Math.round(i.duration)};
+ addEventListener('message',h);f.src=EMB+list[0]+'?autoplay=0'+OPTS;document.body.append(f);
+ f.onload=()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}};
+ (async()=>{for(let i=0;i<40&&!ready;i++)await sl(200);
+  for(const v of list){if(DUR[v])continue;try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'cueVideoById',args:[v],id:1,channel:'widget'}),'*')}catch(e){}
+   for(let i=0;i<25&&!DUR[v];i++)await sl(100)}
+  removeEventListener('message',h);f.remove();const k=Object.keys(DUR);if(k.length>4000)k.slice(0,k.length-3000).forEach(z=>delete DUR[z]);
+  store.set('ytdur',DUR);ok()})()})}
+function durInfo(i){if(!CFG.music||screen!=='play'||live)return;const e=EPS[cur];if(!e)return;
+ const vid=i.videoData&&i.videoData.video_id||(pInfo.videoData&&pInfo.videoData.video_id);if(vid!==e.v)return;
+ if(i.duration<100&&!SHORT[e.v]){SHORT[e.v]=1;store.set('ytshort',SHORT);if(cur+1<EPS.length)play(cur+1)}}
+
+/* ---------- Ramadan : les dernières vidéos d'un producteur, rangées toutes seules par série ---------- */
+function serName(t){t=(t||'').replace(/#\S+/g,' ');let m=t.match(/^(.*?)(?:ال)?(?:حلقة|حلقه)\s*(?:رقم\s*)?\d/),n=m&&m[1];
+ if(!n||!/[؀-ۿA-Za-z]{2}/.test(n)){m=t.match(/(?:حلقة|حلقه)\s*\d+\s*[-–|:]*\s*([^|｜]+)/);n=m&&m[1]}
+ if(!n){m=t.match(/^(.*?)\s*(?:episode|ep\.?)\s*\d/i);n=m&&m[1]}
+ if(!n)return null;n=n.split(/[|｜]/)[0].replace(/مسلسل|HD|4K|كاملة|كامل/g,' ').replace(/^[\s\-–—:|،,]+|[\s\-–—:|،,]+$/g,'').replace(/\s+/g,' ').trim();
+ return n.length>=2?n:null}
+let GRP=null;
+async function showGroups(){screen='list';show('s-list');grid=$('l-g');cols=3;
+ $('l-t').innerHTML=esc(CFG.fr)+'<span class="ar">'+esc(CFG.ar)+'</span>';$('l-i').textContent='';
+ if(!GRP){grid.innerHTML='<div class="msg" style="grid-column:1/-1"><div class="spin"></div>Recherche des nouvelles séries…<span class="ar">جارٍ البحث عن المسلسلات الجديدة…</span></div>';
+  try{const ids=(await playlistIds('UULF'+CFG.ch.slice(2))).slice(0,200);await titles(ids);const G=new Map();
+   ids.forEach(v=>{const n=serName(TT[v]);if(!n)return;if(!G.has(n))G.set(n,[]);G.get(n).push(v)});
+   GRP=[...G].filter(([n,L])=>L.length>=2).map(([n,L])=>({pl:'grp:'+CFG.ch+':'+n,fr:n,ar:'',ids:L}))}
+  catch(e){grid.innerHTML='<div class="msg" style="grid-column:1/-1">Impossible de charger les vidéos pour le moment.<span class="ar">تعذّر التحميل حاليًا</span></div>';return}}
+ $('l-i').innerHTML=GRP.length+' séries · <span class="ar">مسلسلات</span>';
+ const items=[{pl:'UULF'+CFG.ch.slice(2),fr:'Dernières vidéos',ar:'أحدث الفيديوهات',latest:true}].concat(GRP);
+ grid.innerHTML='';items.forEach(x=>{const d=document.createElement('div');d.className='card serie';const p=pos[x.pl],img=p?p.v:(x.ids&&x.ids[0]);
+  d.innerHTML=`<div class="pic" style="${img?`background-image:url(https://i.ytimg.com/vi/${img}/mqdefault.jpg)`:''}">${img?'':'▶'}</div>
+   ${FRP[x.pl]?'<div class="frb">FR</div>':''}<div class="nm"><span class="ar" style="display:block">${esc(x.fr)}</span>${x.ids?`<small>${x.ids.length} épisodes · حلقة</small>`:'<span class="ar">'+esc(x.ar)+'</span>'}${p&&!x.latest?`<small>Reprendre : ${posFr(p)} · <span class="ar">متابعة ${posAr(p)}</span></small>`:''}</div>`;
+  d.onclick=()=>openSerie(x);grid.append(d)});
+ setFocus(0)}
 
 /* ---------- Lecture ---------- */
 let paused=false,live=false;
 function bubble(html){const b=$('bubble');b.innerHTML=html;b.style.animation='none';void b.offsetWidth;b.style.animation=''}
 function play(k){if(!EPS[k])return;cur=k;paused=false;const e=EPS[k];screen='play';$('tv').classList.add('playing');
- if(PF.src.includes('/embed/')&&pReady)cmd('loadVideoById',[e.v]);
- else loadPlayer(EMB+e.v+'?autoplay=1'+OPTS);
- if(!sel.latest&&e.num!==null){pos[sel.pl]={v:e.v,n:e.num};store.set('ytpos',pos)}
- bubble((sel.latest||e.num===null?esc(TT[e.v]||''):`Épisode ${e.num} · <span class="ar">الحلقة ${e.num}</span>`)+
-  '<br>◀ ▶ précédent / suivant · OK pause · Retour : liste<span class="ar"> · رجوع: القائمة</span>')}
+ delete CAPD[e.v];delete CAPA[e.v];loadPlayer(EMB+e.v+'?autoplay=1'+OPTS);   // lecteur neuf à chaque vidéo : il annonce alors ses sous-titres
+ if(!sel.latest&&e.num!==null){pos[sel.pl]={v:e.v,n:e.num,s:e.s||0};store.set('ytpos',pos)}
+ bubble((sel.latest||e.num===null?esc(TT[e.v]||''):`${epFr(e)} · <span class="ar">${epAr(e)}</span>`)+
+  '<br>◀ ▶ reculer / avancer · ▲ ▼ précédent / suivant · OK pause<span class="ar"> · رجوع: القائمة</span>')}
 function stateChange(s){if(screen!=='play'||live)return;
+ if(s===1&&EPS[cur]&&!CAPA[EPS[cur].v]){CAPA[EPS[cur].v]=1;capAsk()}   // une fois par vidéo
  if(s===0){if(cur+1<EPS.length)play(cur+1);else{cmd('stopVideo');drawEps()}}}   // fin de l'épisode : le suivant, dans l'ordre
 function playLive(){live=true;screen='play';$('tv').classList.add('playing');
  loadPlayer(EMB+'live_stream?channel='+CFG.ch+'&autoplay=1'+OPTS);
@@ -183,11 +297,11 @@ window.ytApp={key(k){
  if(screen==='play'){
   if(k==='back'){if(live){PF.src='about:blank';return 'close'}cmd('pauseVideo');drawEps();return ''}
   if(live)return '';
-  if(k==='left'&&cur>0)play(cur-1);else if(k==='right'&&cur+1<EPS.length)play(cur+1);
-  else if(k==='ok'){paused=!paused;cmd(paused?'pauseVideo':'playVideo')}
-  else if(k==='up'||k==='down')bubble(esc(TT[EPS[cur].v]||''));
+  if(k==='left'||k==='right')seek(k==='left'?-1:1);
+  else if(k==='up'){if(cur>0)play(cur-1)}else if(k==='down'){if(cur+1<EPS.length)play(cur+1)}
+  else if(k==='ok'){paused=!paused;cmd(paused?'pauseVideo':'playVideo');showProg(pInfo.currentTime||0,pInfo.duration||0,'')}
   return ''}
- if(k==='back'){if(screen==='eps'){if(CFG.mode==='chaine'){cur=-1;showList();return ''}}PF.src='about:blank';return 'close'}
+ if(k==='back'){if(screen==='eps'){if(CFG.mode==='chaine'||CFG.mode==='albums'){cur=-1;showList();return ''}if(CFG.mode==='ramadan'){cur=-1;showGroups();return ''}}PF.src='about:blank';return 'close'}
  if(!grid||!grid.children.length||!grid.children[0].classList.contains('card'))return '';
  if(k==='left')setFocus(focusI-1);else if(k==='right')setFocus(focusI+1);
  else if(k==='up')setFocus(focusI-cols);else if(k==='down')setFocus(focusI+cols);
@@ -197,7 +311,10 @@ window.ytApp={key(k){
 addEventListener('keydown',e=>{if(window.parent!==window)return;const m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'ok',Escape:'back',Backspace:'back'}[e.key];
  if(m){e.preventDefault();ytApp.key(m)}});
 
-if(CFG.mode==='live')playLive();else if(CFG.mode==='chaine'&&CFG.ch)showList();
+if(CFG.mode==='live')playLive();else if((CFG.mode==='chaine'||CFG.mode==='albums')&&CFG.ch)showList();
+// un youtubeur : directement ses dernières vidéos (UULF = sans les « shorts »)
+else if(CFG.mode==='ramadan'&&/^UC[\w-]{22}$/.test(CFG.ch||''))showGroups();
+else if(CFG.mode==='youtubeur'&&/^UC[\w-]{22}$/.test(CFG.ch||''))openSerie({pl:'UULF'+CFG.ch.slice(2),fr:CFG.fr,ar:CFG.ar,latest:true});
 </script>
 </body>
 </html>
