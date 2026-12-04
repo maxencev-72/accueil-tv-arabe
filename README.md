@@ -22,11 +22,11 @@ Ce qu'il y a à l'écran :
   dans la liste, elle se lisait le jour du test. Vous gardez seulement les pays qui vous intéressent : les
   autres disparaissent de la liste.
   6 favorites en bas de l'écran, et on zappe avec ▲ ▼, comme sur une vraie télé.
-- **Une tuile « Séries »** qui regroupe des sources gratuites et légales de séries syriennes et libanaises :
+- **Une tuile « Divertissement »** (ترفيه) qui regroupe des sources gratuites et légales de séries syriennes et libanaises :
   Dubai+, et les chaînes YouTube officielles des producteurs : Bab al-Hara, Golden Line (Bayt Jaddi,
   Al-Ghirbal, Khatoon…), Shoof Drama, Kaband, Sama Art (Dayaa Dayaa), Phoenix Pictures, MTV Lebanon. Près de
   140 séries complètes, chacune avec son image.
-- **Les youtubeurs connus, par pays**, dans une rubrique « Youtubeurs » de la tuile « Séries » : on choisit
+- **Les youtubeurs connus, par pays**, dans une rubrique « Youtubeurs » de la tuile « Divertissement » : on choisit
   le pays (Syrie, Liban, Jordanie, Égypte, Irak, Palestine), puis le youtubeur. Pas de chaînes de jeux vidéo. En Syrie : Barhom Maarawi et
   ses frères, Shadi, Mazen, Majd Alzakout, Fatima Tellawi (affaires criminelles)… Leurs dernières vidéos,
   sans compte et sans les « shorts ».
@@ -342,7 +342,7 @@ French-Lebanese families:
   7-day forecast from Open-Meteo, with no API key;
 - the apps already installed on your box, picked from a list on first launch and shown as stone arches;
 - 143 free live channels (Arabic, plus two Kurdish channels from Syria) from iptv-org and Free-TV, each one tested, sorted by country or by theme, filtered by the countries you choose, with 6 favourites and ▲▼ zapping;
-- a "Series" tile with legal sources of Syrian and Lebanese drama (about 140 full series from the producers' official YouTube channels), plus well-known YouTubers and 260 Middle Eastern music artists sorted by country (full music videos only, and the official albums of legends such as Sabah Fakhri or Umm Kulthum), educational kids' channels, and a Ramadan section that sorts producers' new uploads by series; during playback, left/right seeks and French subtitles turn on by themselves when available;
+- an "Entertainment" tile (Divertissement / ترفيه) with legal sources of Syrian and Lebanese drama (about 140 full series from the producers' official YouTube channels), plus well-known YouTubers and 260 Middle Eastern music artists sorted by country (full music videos only, and the official albums of legends such as Sabah Fakhri or Umm Kulthum), educational kids' channels, and a Ramadan section that sorts producers' new uploads by series; during playback, left/right seeks and French subtitles turn on by themselves when available;
 - YouTube channels and full series play inside the app through the official embedded player, with no account (no "Who's watching?" screen): pick the series, then the episode; episodes are put back in order, the next one starts by itself, and the app remembers where you stopped;
 - reorder the app tiles with a long press on OK, then ◀ ▶;
 - the Aleppo Citadel as a background that follows the time of day, or 52 free-licensed photos of Damascus, Beirut, Lebanon and Syria.

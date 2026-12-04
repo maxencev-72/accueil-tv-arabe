@@ -437,7 +437,7 @@ const APPS=[
  {id:'m6',fr:'M6+',zoom:0.95,cy:595,ar:'إم ٦',pkg:['fr.m6.m6replay.free','fr.m6.m6replay'],bg:'#141414',txt:'M6+',fg:'#ffd400'},
  {id:'shahid',fr:'Shahid',ar:'شاهد',pkg:'net.mbc.shahidTV',bg:'#00b386',txt:'شاهد',fg:'#fff',font:"'Reem Kufi'",sz:1.9},
  {id:'soundcloud',fr:'SoundCloud',ar:'ساوند كلاود',pkg:'com.soundcloud.android',bg:'#ff5500',logo:LOGO.sc},
- {id:'series',fr:'Séries',ar:'مسلسلات',bg:'#6b1f1a',txt:'مسلسلات',fg:'#f3e6c8',font:"'Reem Kufi'",sz:1.75,go:()=>openSeries()}];
+ {id:'series',fr:'Divertissement',ar:'ترفيه',bg:'#6b1f1a',txt:'ترفيه',fg:'#f3e6c8',font:"'Reem Kufi'",sz:2.3,go:()=>openSeries()}];
 const ARCH='M22,996 L22,440 C22,236 372,74 700,22 C1028,74 1378,236 1378,440 L1378,996';
 /* Le paquet installé parmi ceux proposés (ex. TF1+ version Freebox ou version standard) */
 const pkgOf=a=>{const L=[].concat(a.pkg||[]);return BR&&BR.installed?L.find(p=>BR.installed(p))||null:L[0]||null};
@@ -856,7 +856,7 @@ function goSeries(x){if(x.alb){openYtApp({mode:'albums',ch:x.alb,fr:x.fr,ar:x.ar
  if(!BR){toast('Ouvrirait : '+x.fr);return}
  if(x.app){if(BR.installed(x.app))BR.launch(x.app);else{toast('Installation de '+x.fr+' · تثبيت');BR.store(x.app)}}
  else if(x.web)BR.web(x.web)}
-function openSeries(){pmode='series';opener=cur;serP=null;$('p-t').textContent='Séries et YouTube';$('p-ta').textContent='مسلسلات ويوتيوب';
+function openSeries(){pmode='series';opener=cur;serP=null;$('p-t').textContent='Divertissement';$('p-ta').textContent='ترفيه';
  $('p-h').innerHTML='Gratuit et officiel · OK pour ouvrir · Retour pour fermer<br><span class="ar">مجاني ورسمي · OK للفتح · رجوع للإغلاق</span>';
  $('picker').classList.add('open','series');drawSerK();drawSeries();focusFirstCard()}
 /* trois rubriques à gauche : séries, youtubeurs, musique ; pour les deux dernières, on choisit d'abord le pays */
@@ -1228,7 +1228,7 @@ function drawCfg(){drawPays();const f=FR_CITIES.find(c=>c[0]===D.fr)||FR_CITIES[
  row('ar','Ville en '+K.fr+' · heure et météo','المدينة في '+K.ar,a[0],a[1],'Syrie ou Liban · سوريا أو لبنان');
  row('bg','Fond d’écran','الخلفية',b[1],b[2],b[3]);
  const A=$('r-apps');if(!A.children.length){
-  const opts=[{p:'series',n:'Séries',ar:'مسلسلات',sub:'sources gratuites',tv:true},...installedList().slice().sort((x,y)=>(y.tv-x.tv)||x.n.localeCompare(y.n))];
+  const opts=[{p:'series',n:'Divertissement',ar:'ترفيه',sub:'séries, musique, youtubeurs, enfants',tv:true},...installedList().slice().sort((x,y)=>(y.tv-x.tv)||x.n.localeCompare(y.n))];
   opts.forEach(x=>{const k=x.p==='series'?null:knownFor(x.p),e=document.createElement('div');e.className='r-app f';e.dataset.id=x.p;
    const ar=x.ar||(k&&k.ar)||'',sub=x.sub||(x.tv?'':'appli mobile');
    e.innerHTML=`<div class="sw"></div><div class="nm">${k?k.fr:x.n}${ar?`<span class="ar">${ar}</span>`:''}${sub?`<i>${sub}</i>`:''}</div>`;
