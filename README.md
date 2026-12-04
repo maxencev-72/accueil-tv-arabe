@@ -17,7 +17,7 @@ Ce qu'il y a à l'écran :
   déjà : vous cochez celles que vous voulez, autant que vous voulez, et la rangée défile. Pour changer l'ordre,
   un appui long sur OK sur une tuile, puis ◀ ▶ pour la déplacer. Les plus connues (YouTube, Netflix, Shahid,
   TF1+…) ont un logo soigné ; les autres prennent leur logo officiel.
-- **Plus de 130 chaînes arabes en direct**, gratuites, rangées par pays (Syrie, Liban, Jordanie, Palestine,
+- **Plus de 140 chaînes arabes en direct**, gratuites, rangées par pays (Syrie, Liban, Jordanie, Palestine,
   Golfe…) ou par thème (info, séries, enfants, religion, musique…), et toutes testées une par une : si elle est
   dans la liste, elle se lisait le jour du test. Vous gardez seulement les pays qui vous intéressent : les
   autres disparaissent de la liste.
@@ -219,8 +219,9 @@ puis de recompiler (voir plus bas).
 qui recense les flux de télévision accessibles gratuitement et publiquement, complétée par
 [Free-TV/IPTV](https://github.com/Free-TV/IPTV), une liste qui n'accepte que des flux officiels et gratuits.
 Nous en avons gardé 134, pour le Proche-Orient et le Golfe, dont deux chaînes kurdes de Syrie.
-S'y ajoutent deux chaînes d'info dont le seul direct officiel est sur YouTube (Al-Ikhbariya en Syrie,
-Al Mamlaka en Jordanie), lues avec le lecteur YouTube intégré. Toutes ont été testées pour de vrai (la liste, puis la meilleure qualité, puis un vrai morceau de vidéo).
+S'y ajoutent neuf chaînes dont le direct officiel est sur YouTube, trouvées en cherchant aussi en arabe
+(Al-Ikhbariya, Al Mamlaka, Roya News, Al Qahera News, Al Forat, Maspero Drama, Cartoon Network en arabe,
+et les séries syriennes de Sama Art et Golden Line en continu), lues avec le lecteur YouTube intégré. Toutes ont été testées pour de vrai (la liste, puis la meilleure qualité, puis un vrai morceau de vidéo).
 Nous avons enlevé les adresses IP brutes, les relais inconnus, les chaînes sous sanctions et tout ce qui ne
 se lisait pas. Les chaînes en dessous de la HD sont restées quand elles marchent bien. Il n'y a donc pas d'abonnement pirate ni d'« IPTV 15 000 chaînes pour 9,99 € » :
 celui-là, vous le connaissez déjà, et il finit toujours mal. Un flux peut changer d'adresse du jour au
@@ -340,7 +341,7 @@ French-Lebanese families:
 - two clocks with live weather (your French city plus a city in Syria or Lebanon), and a full hourly and
   7-day forecast from Open-Meteo, with no API key;
 - the apps already installed on your box, picked from a list on first launch and shown as stone arches;
-- 136 free live channels (Arabic, plus two Kurdish channels from Syria) from iptv-org and Free-TV, each one tested, sorted by country or by theme, filtered by the countries you choose, with 6 favourites and ▲▼ zapping;
+- 143 free live channels (Arabic, plus two Kurdish channels from Syria) from iptv-org and Free-TV, each one tested, sorted by country or by theme, filtered by the countries you choose, with 6 favourites and ▲▼ zapping;
 - a "Series" tile with legal sources of Syrian and Lebanese drama (about 140 full series from the producers' official YouTube channels), plus well-known YouTubers and 260 Middle Eastern music artists sorted by country (full music videos only, and the official albums of legends such as Sabah Fakhri or Umm Kulthum), educational kids' channels, and a Ramadan section that sorts producers' new uploads by series; during playback, left/right seeks and French subtitles turn on by themselves when available;
 - YouTube channels and full series play inside the app through the official embedded player, with no account (no "Who's watching?" screen): pick the series, then the episode; episodes are put back in order, the next one starts by itself, and the app remembers where you stopped;
 - reorder the app tiles with a long press on OK, then ◀ ▶;
