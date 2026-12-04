@@ -159,7 +159,7 @@ body{display:flex;align-items:center;justify-content:center}
 .toast.show{opacity:1}
 .toast{z-index:30}
 /* Lecteur intégré */
-.ytbox{position:absolute;inset:0;z-index:25;background:#000;display:none}.ytbox.open{display:block}.ytbox iframe{width:100%;height:100%;border:0}.ythint{position:absolute;left:50%;bottom:2.5em;transform:translateX(-50%);background:rgba(12,9,7,.85);padding:.6em 1.4em;border-radius:2em;font-size:1.1em;white-space:nowrap;animation:ytfade 7s forwards}.ythint .ar{color:var(--ar)}@keyframes ytfade{0%,75%{opacity:1}100%{opacity:0}}
+.ytapp{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:25;background:#000;display:none}.ytapp.open{display:block}
 .player{position:absolute;inset:0;z-index:20;background:#000;display:none}
 .player.open{display:block}
 .player video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -345,7 +345,7 @@ body{display:flex;align-items:center;justify-content:center}
   <div class="player" id="player"><video id="pv" playsinline></video><div class="p-spin"></div>
     <div class="p-radio"><div><div class="lg" id="p-rlg"></div><div class="nm" id="p-rnm" style="font-size:2.4em"></div></div></div>
     <div class="osd" id="osd"></div></div>
-  <div class="ytbox" id="ytbox"><iframe id="ytf" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="ythint" id="ythint"></div></div>
+  <iframe class="ytapp" id="ytapp" allow="autoplay; encrypted-media; fullscreen"></iframe>
   <div class="toast" id="toast"></div>
 </div>
 
@@ -518,17 +518,17 @@ const YT='com.google.android.youtube.tv';
 const SERIES=[
  {fr:'Dubai+',ar:'دبي بلس',sub:'Séries arabes · gratuit avec pubs',c:'#5b2a86',t:'D+',app:'com.dotcomlb.dcn'},
  {fr:'Bab al-Hara · Bassam al-Malla',ar:'باب الحارة · بسام الملا',sub:'Chaîne officielle du réalisateur',c:'#8a5a2b',t:'باب',yt:'UCeUui1Xrc7LGxyBy8h-vo_w'},
- {fr:'Shoof Drama',ar:'شوف دراما',sub:'Séries shami · Haret Shoof',c:'#b3261e',t:'شوف',yt:'UCgd_tWU4X7s10DKdgt-XDNQ'},
- {fr:'Shoof Drama 2',ar:'شوف دراما ٢',sub:'Suite des histoires de la hara',c:'#b3261e',t:'٢',yt:'UC25ZB5ZMqLQwxFDV9FHvF8g'},
- {fr:'Haret Shoof',ar:'حارة شوف',sub:'Épisodes et compilations',c:'#b3261e',t:'حارة',yt:'UC8uX-aA8be9Xfdj6bO5KsfA'},
+ {fr:'Shoof Drama',ar:'شوف دراما',sub:'Séries égyptiennes complètes',c:'#b3261e',t:'شوف',yt:'UCgd_tWU4X7s10DKdgt-XDNQ'},
+ {fr:'Shoof Drama 2',ar:'شوف دراما ٢',sub:'Séries syriennes complètes',c:'#b3261e',t:'٢',yt:'UC25ZB5ZMqLQwxFDV9FHvF8g'},
+ {fr:'Haret Shoof',ar:'حارة شوف',sub:'Histoires de la hara, en épisodes',c:'#b3261e',t:'حارة',yt:'UC8uX-aA8be9Xfdj6bO5KsfA'},
  {fr:'Kaband Media',ar:'قبنض ميديا',sub:'Producteur syrien · Zuqaq al-Jinn…',c:'#1f4e5f',t:'قبنض',yt:'UChRKhwNy90n-UMGrJGny3Fg'},
  {fr:'MTV Lebanon · site',ar:'إم تي في لبنان',sub:'Séries libanaises · en partie gratuit',c:'#c8102e',t:'MTV',web:'https://www.mtv.com.lb/vod/ar'},
  {fr:'MTV Lebanon · YouTube',ar:'إم تي في على يوتيوب',sub:'Émissions et séries',c:'#c8102e',t:'▶',yt:'UCnkTo_wMqGtLiA4xX7roORg'},
  {fr:'Aflamuna',ar:'أفلامنا',sub:'Cinéma arabe indépendant',c:'#2f5d3a',t:'أفلام',web:'https://aflamuna.org/community/films'}];
-function goSeries(x){if(x.yt){openYtUploads(x.yt);return}
+function goSeries(x){if(x.yt){openYtApp({mode:'chaine',ch:x.yt,fr:x.fr,ar:x.ar});return}
  if(!BR){toast('Ouvrirait : '+x.fr);return}
  if(x.app){if(BR.installed(x.app))BR.launch(x.app);else{toast('Installation de '+x.fr+' · تثبيت');BR.store(x.app)}}
- else if(x.yt)openYtUploads(x.yt);else if(x.web)BR.web(x.web)}
+ else if(x.web)BR.web(x.web)}
 function openSeries(){pmode='series';opener=cur;$('p-t').textContent='Séries syriennes et libanaises';$('p-ta').textContent='مسلسلات سورية ولبنانية';
  $('p-h').innerHTML='Gratuit et officiel · OK pour ouvrir · Retour pour fermer<br><span class="ar">مجاني ورسمي · OK للفتح · رجوع للإغلاق</span>';
  $('picker').classList.add('open','series');$('countries').innerHTML='';$('cname').innerHTML='Toutes les sources<span class="ar">كل المصادر</span>';$('count').textContent=SERIES.length+' sources';
@@ -550,24 +550,19 @@ function showOsd(stay){const c=plist[pidx];if(!c)return;const n=plist.length;
 function stopHome(){$('tv').classList.add('playing');clearTimeout(bgT);clearTimeout(birdT);
  V.pause();V.removeAttribute('src');V.load();V.classList.remove('on')}
 function resumeHome(){$('tv').classList.remove('playing');per=null;showBg()}
-/* ---------- YouTube sans compte (lecteur intégré, comme « invité ») ---------- */
-let ytBack=null,ytPaused=false;const ytOpen=()=>$('ytbox').classList.contains('open');
-const YTE='https://www.youtube-nocookie.com/embed/';
-function ytShow(src,hint){ytBack=cur;ytPaused=false;stopHome();
- $('ytf').src=src+'&autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
- const h=$('ythint');h.innerHTML=hint;h.style.animation='none';void h.offsetWidth;h.style.animation='';$('ytbox').classList.add('open')}
-function ytCmd(f){try{$('ytf').contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*')}catch(e){}}
-/* une chaîne en direct (champ yt = https://www.youtube.com/channel/UC…/live) */
+/* ---------- YouTube sans compte : page yt.html (voir ce fichier) ---------- */
+let ytBack=null,ytNative=false;const ytOpen=()=>$('ytapp').classList.contains('open');
+function openYtApp(o){ytBack=cur;stopHome();const h='yt.html#'+encodeURIComponent(JSON.stringify(o));
+ if(BR&&BR.yt){ytNative=true;BR.yt(h);return}
+ $('ytapp').src=h;$('ytapp').classList.add('open')}
+function ytBackHome(){resumeHome();setFocus(ytBack&&document.body.contains(ytBack)?ytBack:document.querySelector('#pills .pill'))}
+window.ytClosed=()=>{if(!ytNative)return;ytNative=false;ytBackHome()};   // appelé par l'appli quand la fenêtre YouTube se ferme
+function closeYt(){if(!ytOpen())return;$('ytapp').src='about:blank';$('ytapp').classList.remove('open');ytBackHome()}
+function ytKey(k){let r='close';try{const w=$('ytapp').contentWindow;if(w&&w.ytApp)r=w.ytApp.key(k)}catch(e){}if(r==='close')closeYt()}
+/* une chaîne dont le direct officiel est sur YouTube (champ yt = https://www.youtube.com/channel/UC…/live) */
 function openYt(c){const m=(c.yt||'').match(/channel\/(UC[\w-]+)/);
  if(!m){if(BR&&BR.open)BR.open(c.yt,'com.google.android.youtube.tv');return}
- ytShow(YTE+'live_stream?channel='+m[1],'Retour pour fermer · <span class="ar">رجوع للإغلاق</span>')}
-/* toutes les vidéos d'une chaîne (liste « uploads » = UU + identifiant de la chaîne) */
-function openYtUploads(uc){ytShow(YTE+'videoseries?list=UU'+uc.slice(2),
- '◀ ▶ vidéo précédente / suivante · OK pause · Retour pour fermer<br><span class="ar">◀ ▶ السابق / التالي · OK إيقاف مؤقت · رجوع للإغلاق</span>')}
-function closeYt(){if(!ytOpen())return;$('ytf').src='about:blank';$('ytbox').classList.remove('open');resumeHome();
- setFocus(ytBack&&document.body.contains(ytBack)?ytBack:document.querySelector('#pills .pill'))}
-function ytKey(k){if(k==='back')closeYt();else if(k==='left')ytCmd('previousVideo');else if(k==='right')ytCmd('nextVideo');
- else if(k==='ok'){ytPaused=!ytPaused;ytCmd(ytPaused?'pauseVideo':'playVideo')}}
+ openYtApp({mode:'live',ch:m[1],fr:c.n,ar:c.a})}
 function openPlayer(list,i){const c0=list[Math.max(0,i)];if(c0&&c0.yt){openYt(c0);return}
  list=list.filter(x=>x&&!x.yt);i=list.indexOf(c0);if(!list.length)return;plist=list;pidx=Math.max(0,i);
  if(!PL.classList.contains('open')){pBack=cur;stopHome();PL.classList.add('open')}tune()}
@@ -641,7 +636,7 @@ function move(dir){const sc=scope();
  if(best)setFocus(best)}
 function ok(){if(cur)cur.click()}
 function back(){if($('reglages').classList.contains('open'))closeCfg(firstRun&&!CFG.done);else if($('meteo').classList.contains('open'))closeMeteo();else if($('picker').classList.contains('open'))closePicker()}
-window.onKey=k=>{if(ytOpen()){ytKey(k);return}
+window.onKey=k=>{if(ytNative)return;if(ytOpen()){ytKey(k);return}
  if(PL.classList.contains('open')){playerKey(k);return}
  if(moving){if(k==='left'||k==='right')moveTile(k==='left'?-1:1);else if(k==='ok'||k==='okLong'||k==='back')endMove();return}
  if(k==='okLong'&&cur&&cur.classList.contains('arch')){startMove(cur);return}

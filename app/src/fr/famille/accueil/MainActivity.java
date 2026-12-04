@@ -21,6 +21,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
@@ -35,6 +36,9 @@ import java.io.InputStream;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
+    /** Fenêtre YouTube (page yt.html), ouverte par-dessus l'accueil. Elle n'a PAS le pont « Android ». */
+    private WebView yt;
+    private FrameLayout root;
     private boolean longSent = false;
 
     @Override
@@ -53,9 +57,34 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setAllowFileAccess(false);
         s.setTextZoom(100);
-        web.setWebViewClient(new WebViewClient() {
+        web.setWebViewClient(new Client());
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
             @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                android.util.Log.i("Citadelle", m.message() + " (" + m.lineNumber() + ")");
+                return true;
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "Android");
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        web.loadUrl("https://" + HOST + "/index.html");
+        web.requestFocus();
+        hideBars();
+    }
+
+    /** Les pages de l'appli (assets/www) servies sous https://appassets.androidplatform.net/ ;
+     *  et aucune navigation vers une autre adresse : une page extérieure n'aurait rien à faire ici. */
+    private class Client extends WebViewClient {
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+            return !HOST.equals(req.getUrl().getHost());
+        }
+
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
                 if (!HOST.equals(u.getHost())) return null;
                 String path = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
@@ -67,20 +96,54 @@ public class MainActivity extends Activity {
                 } catch (IOException e) {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
                 }
-            }
-        });
-        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+        }
+    }
+
+    /** Ouvre la page YouTube (yt.html) dans sa propre fenêtre, sans le pont : le lecteur YouTube, venu de
+     *  l'extérieur, ne peut ni lancer d'appli ni rien toucher. L'accueil est caché et mis en pause dessous. */
+    private void openYt(String page) {
+        if (page == null || !page.startsWith("yt.html#")) return;   // seule page autorisée
+        closeYt(false);
+        yt = new WebView(this);
+        yt.setBackgroundColor(Color.BLACK);
+        yt.setVerticalScrollBarEnabled(false);
+        yt.setHorizontalScrollBarEnabled(false);
+        WebSettings s = yt.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setTextZoom(100);
+        yt.setWebViewClient(new Client());
+        yt.setWebChromeClient(new android.webkit.WebChromeClient() {
             @Override
             public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
-                android.util.Log.i("Citadelle", m.message() + " (" + m.lineNumber() + ")");
+                android.util.Log.i("Citadelle", "yt: " + m.message() + " (" + m.lineNumber() + ")");
                 return true;
             }
         });
-        web.addJavascriptInterface(new Bridge(), "Android");
-        setContentView(web);
-        web.loadUrl("https://" + HOST + "/index.html");
+        root.addView(yt, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        web.setVisibility(View.INVISIBLE);
+        web.onPause();
+        yt.loadUrl("https://" + HOST + "/" + page);
+        yt.requestFocus();
+    }
+
+    /** Ferme la fenêtre YouTube (et libère sa mémoire) ; l'accueil reprend. */
+    private void closeYt(boolean notify) {
+        if (yt == null) return;
+        WebView w = yt;
+        yt = null;
+        root.removeView(w);
+        w.stopLoading();
+        w.loadUrl("about:blank");
+        w.destroy();
+        web.setVisibility(View.VISIBLE);
+        web.onResume();
         web.requestFocus();
-        hideBars();
+        if (notify) js("window.ytClosed&&ytClosed()");
     }
 
     /** Vidéo de fond : gère les requêtes partielles (Range) du lecteur pour boucler sans à-coup. */
@@ -152,6 +215,14 @@ public class MainActivity extends Activity {
             case KeyEvent.KEYCODE_ESCAPE: k = "back"; break;
         }
         if (k == null) return super.dispatchKeyEvent(e);
+        if (yt != null) {
+            boolean send = (k.equals("ok") || k.equals("back")) ? e.getAction() == KeyEvent.ACTION_UP : e.getAction() == KeyEvent.ACTION_DOWN;
+            if (send) {
+                final WebView w = yt;
+                w.evaluateJavascript("window.ytApp?ytApp.key('" + k + "'):'close'", v -> { if ("\"close\"".equals(v) && yt == w) closeYt(true); });
+            }
+            return true;
+        }
         boolean repeatable = !k.equals("ok") && !k.equals("back");
         if (repeatable) {
             if (e.getAction() == KeyEvent.ACTION_DOWN) js("window.onKey&&onKey('" + k + "')");
@@ -172,6 +243,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        closeYt(true);
         js("window.onHome&&onHome()");
     }
 
@@ -188,6 +260,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        closeYt(true);
         js("window.onPauseApp&&onPauseApp()");   // rend le décodeur vidéo du fond aux autres applis
         if (web != null) web.onPause();
         super.onPause();
@@ -295,6 +368,10 @@ public class MainActivity extends Activity {
                 try { startActivity(i); } catch (ActivityNotFoundException e) { toast("Impossible d'ouvrir ce lien"); }
             });
         }
+
+        /** Ouvre la page YouTube sans compte (yt.html#…) dans sa fenêtre à part. */
+        @JavascriptInterface
+        public void yt(final String page) { runOnUiThread(() -> openYt(page)); }
 
         /** Fiche Play Store d'une appli (pour l'installer). */
         @JavascriptInterface

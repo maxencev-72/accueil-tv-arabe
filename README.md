@@ -26,7 +26,11 @@ Ce qu'il y a à l'écran :
   Dubai+, les chaînes YouTube officielles de Bab al-Hara et Shoof Drama, MTV Lebanon, Aflamuna…
 - **YouTube sans compte.** Les séries et les chaînes dont le direct officiel est sur YouTube se lisent dans
   l'appli, avec le lecteur YouTube intégré, comme un invité : pas d'écran « Qui regarde ? », et rien ne se
-  mélange avec les recommandations de votre profil. ◀ ▶ pour la vidéo précédente ou suivante, Retour pour fermer.
+  mélange avec les recommandations de votre profil.
+- **Les séries complètes, épisode par épisode.** Pour chaque chaîne officielle (Bab al-Hara, Shoof Drama,
+  Kaband…), on choisit la série puis l'épisode, avec sa vignette. Les épisodes sont remis dans l'ordre même
+  quand YouTube les mélange, l'épisode suivant se lance tout seul, et l'appli se souvient du dernier épisode
+  regardé (« Reprendre »). ◀ ▶ pour l'épisode précédent ou suivant, OK pour la pause.
 - **La citadelle d'Alep en fond**, qui change avec l'heure : aube, jour, coucher de soleil filmé, nuit étoilée.
   Les étoiles scintillent pour de vrai, enfin, pour du faux, mais elles scintillent.
 - **Ou un autre fond** : Damas (la place des Omeyyades et son épée, le souk Hamidiyé, la mosquée des Omeyyades,
@@ -49,8 +53,8 @@ Ce qu'il y a à l'écran :
 | ![Chaînes](captures/chaines.jpg) | ![Pays des chaînes](captures/pays.jpg) |
 | **La nuit, avec les étoiles** | **Fond « Damas » : la place des Omeyyades et l'épée de Damas** |
 | ![Nuit](captures/accueil-nuit.jpg) | ![Damas](captures/fond-damas.jpg) |
-| **Fond « Beyrouth », la nuit** | |
-| ![Beyrouth](captures/fond-beyrouth.jpg) | |
+| **Fond « Beyrouth », la nuit** | **Une série YouTube, épisodes dans l'ordre, sans compte** |
+| ![Beyrouth](captures/fond-beyrouth.jpg) | ![Épisodes](captures/episodes.jpg) |
 
 ## Installer l'appli toute prête
 
@@ -185,6 +189,7 @@ puis de recompiler (voir plus bas).
 | donner un joli logo maison à une appli | `index.html`, liste `APPS` (le paquet Android se trouve dans l'adresse de l'appli sur le Play Store) |
 | mettre mes photos en fond | déposez-les dans `app/assets/www/img/`, puis ajoutez un thème dans `THEMES` (photos de jour, photos de nuit), le lieu et l'auteur dans `PHOTOS`, et son nom dans `BGS` |
 | ajouter des séries | `index.html`, liste `SERIES` (une appli, une chaîne YouTube ou un site) |
+| ajouter une série complète d'une chaîne YouTube | `series-yt.js` : l'identifiant de la playlist, le titre en français et en arabe |
 | ajouter une chaîne qui n'est en direct que sur YouTube | `channels.js` : laissez `u` vide et mettez l'adresse de la chaîne dans `yt` (`https://www.youtube.com/channel/UC…/live`) |
 
 **Les chaînes.** La liste vient d'[iptv-org](https://github.com/iptv-org/iptv), un grand projet communautaire
@@ -257,6 +262,8 @@ app/
   src/…/Navigateur.java      un navigateur à pointeur, pour les sites de séries (MTV, Aflamuna…)
   assets/www/index.html      toute l'interface : horloges, météo, arches, chaînes, lecteur, réglages
   assets/www/channels.js     la liste des chaînes
+  assets/www/yt.html         le lecteur YouTube sans compte : séries, épisodes dans l'ordre, lecture
+  assets/www/series-yt.js    les séries complètes proposées, par chaîne YouTube
   assets/www/img, vid        les fonds
 outils/                      pour fabriquer un fond vidéo animé (voir outils/README.md)
 captures/                    les images de ce README
@@ -272,8 +279,13 @@ Quelques détails qui ont demandé du travail :
 - **Les chaînes passent par hls.js**, en choisissant la meilleure qualité possible. Si ça échoue, un lecteur de
   secours prend le relais.
 - **YouTube passe par le lecteur intégré officiel** (`youtube-nocookie.com`), sans compte et sans rien
-  télécharger : le direct d'une chaîne (`live_stream?channel=…`) ou toutes ses vidéos (la liste « uploads »).
-  La page de l'appli n'envoie pas de *referrer*, sauf à ce lecteur, qui refuse de se lancer sans.
+  télécharger. La liste des épisodes est demandée au lecteur lui-même, et les titres au service public
+  *oEmbed* de YouTube : aucune clé, aucun compte. Les épisodes sont remis dans l'ordre d'après leur titre
+  (« الحلقة 12 », « Episode 12 »…), et les bandes-annonces sont mises de côté.
+- **YouTube s'ouvre dans une fenêtre à part**, qui n'a pas accès au pont de l'appli : le lecteur YouTube,
+  qui vient de l'extérieur, ne peut ni lancer d'appli ni ouvrir le Play Store. Pendant ce temps, l'accueil est
+  caché et mis en pause, pour laisser toute la place à la vidéo. Les deux fenêtres refusent d'aller sur une
+  autre adresse que celles de l'appli.
 - **Les heures et les dates sont calculées sur place.** Le Liban et la Syrie n'ont pas le même fuseau,
   et la date arabe s'affiche avec les noms de mois du Levant : *كانون الأول* pour décembre.
 
@@ -307,7 +319,7 @@ French-Lebanese families:
 - the apps already installed on your box, picked from a list on first launch and shown as stone arches;
 - 136 free live channels (Arabic, plus two Kurdish channels from Syria) from iptv-org and Free-TV, each one tested, sorted by country or by theme, filtered by the countries you choose, with 6 favourites and ▲▼ zapping;
 - a "Series" tile with legal sources of Syrian and Lebanese drama;
-- YouTube channels and series play inside the app through the official embedded player, with no account (no "Who's watching?" screen);
+- YouTube channels and full series play inside the app through the official embedded player, with no account (no "Who's watching?" screen): pick the series, then the episode; episodes are put back in order, the next one starts by itself, and the app remembers where you stopped;
 - reorder the app tiles with a long press on OK, then ◀ ▶;
 - the Aleppo Citadel as a background that follows the time of day, or 52 free-licensed photos of Damascus, Beirut, Lebanon and Syria.
 
