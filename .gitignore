@@ -1,0 +1,8 @@
+# Jamais sur GitHub : clés, builds, dépendances
+*.keystore
+*.jks
+*.apk
+app/build/
+node_modules/
+outils/fond-remotion/out/
+.DS_Store

@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accueil — Citadelle d'Alep</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--gold:#e6c07a;--cream:#f4e7cf;--ink:#0c0907;--madder:#8e2a24;--indigo:#1f2b4d;--saffron:#c98f2e;--ivory:#efe2c6;--ar:#f3dcab}
+*{box-sizing:border-box;margin:0;padding:0}
+*:focus,*:focus-visible{outline:none!important}
+html{-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;overflow:hidden;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center}
+.tv{width:min(100vw,177.78vh);aspect-ratio:16/9;position:relative;overflow:clip;color:var(--cream);font-size:calc(min(100vw,177.78vh)/100)}
+.ar{font-family:'Noto Sans Arabic',sans-serif;font-weight:500}
+.kufi{font-family:'Reem Kufi',sans-serif}
+
+/* Fond : deux calques en fondu, mouvement lent */
+.bg{position:absolute;inset:-3%;background-size:cover;background-position:center 45%;opacity:0;transition:opacity 3.5s ease;will-change:transform,opacity}
+.bg.on{opacity:1}
+.bgv{inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+/* Calque « vie » : oiseaux, étoiles, brume — uniquement transform/opacity */
+.life{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bird{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+.bird svg{display:block;width:100%;height:100%;animation:flap var(--f,.45s) ease-in-out infinite alternate;transform-origin:50% 55%}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.3)}}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff6e0;box-shadow:0 0 6px 1px rgba(255,240,200,.7);opacity:0;animation:tw var(--d,4s) ease-in-out var(--w,0s) infinite}
+@keyframes tw{0%,100%{opacity:.08}50%{opacity:var(--o,.8)}}
+.haze{position:absolute;width:90%;height:45%;border-radius:50%;opacity:0;transition:opacity 4s;will-change:transform}
+.haze.on{opacity:1}
+.haze.h1{left:-30%;top:48%;animation:drift 70s ease-in-out infinite alternate}
+.haze.h2{left:40%;top:38%;animation:drift 95s ease-in-out -30s infinite alternate-reverse}
+@keyframes drift{from{transform:translateX(-12%)}to{transform:translateX(22%)}}
+.glow{position:absolute;left:15%;right:15%;bottom:8%;height:60%;border-radius:50%;opacity:0;transition:opacity 4s;
+  background:radial-gradient(ellipse at 50% 60%,rgba(255,170,70,.22),rgba(255,150,50,0) 65%)}
+.glow.on{opacity:1;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.04);filter:brightness(1.35)}}
+.kb0{animation:kb0 30s linear forwards}.kb1{animation:kb1 30s linear forwards}.kb2{animation:kb2 30s linear forwards}
+@keyframes kb0{from{transform:scale(1.03)}to{transform:scale(1.13) translate(-2%,-1%)}}
+@keyframes kb1{from{transform:scale(1.13) translate(2%,0)}to{transform:scale(1.04) translate(-1%,1%)}}
+@keyframes kb2{from{transform:scale(1.05) translate(-2%,1%)}to{transform:scale(1.14) translate(1.5%,-1%)}}
+.veil{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(6,4,3,.62) 0%,rgba(6,4,3,.2) 22%,rgba(6,4,3,0) 32%,rgba(6,4,3,0) 44%,rgba(8,6,4,.62) 64%,rgba(8,6,4,.9) 100%),
+  radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,.35) 100%),linear-gradient(90deg,rgba(6,4,3,.45) 0%,rgba(6,4,3,0) 30%,rgba(6,4,3,0) 75%,rgba(6,4,3,.35) 100%)}
+
+/* Haut gauche : heures */
+.clocks{position:absolute;top:3.4em;left:4em;display:flex;gap:2.2em;text-shadow:0 .08em .5em rgba(0,0,0,.75),0 0 1.6em rgba(0,0,0,.35)}
+.clock .city{font-size:1em;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:.9;display:flex;gap:.7em;align-items:baseline}
+.clock .city .ar{letter-spacing:0;text-transform:none;font-size:1.25em;color:var(--ar)}
+.clock .time{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:5.4em;line-height:1;margin:.05em 0 .08em}
+.clock .meta{display:flex;align-items:center;gap:.6em;font-size:1.05em;opacity:.92}
+.clock .meta .ar{font-size:1.08em;color:var(--ar)}
+.wx{display:inline-flex;align-items:center;gap:.35em;font-weight:500}
+.wx svg{width:1.5em;height:1.5em}
+.ablaq{width:.32em;align-self:stretch;margin:.4em 0;border-radius:.2em;background:repeating-linear-gradient(180deg,var(--ivory) 0 .7em,#2b2622 .7em 1.4em);opacity:.75}
+
+/* Haut droite : salutation + raccourcis */
+.top-right{position:absolute;top:3.2em;right:4em;text-align:right;text-shadow:0 .1em .6em rgba(0,0,0,.55)}
+.greet .fr{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:2.3em;line-height:1.05}
+.greet .arw{font-family:'Reem Kufi';font-size:2.25em;color:var(--ar);line-height:1.25}
+.shortcuts{display:flex;gap:1.1em;justify-content:flex-end;margin-top:1.3em}
+.sc{display:flex;flex-direction:column;align-items:center;gap:.35em;width:5.6em;cursor:pointer}
+.sc .ring{width:3.6em;height:3.6em;border-radius:50%;display:flex;align-items:center;justify-content:center;border:.12em solid rgba(230,192,122,.65);background:rgba(10,7,5,.38);transition:transform .2s,background .2s,border-color .2s}
+.sc .ring svg{width:1.7em;height:1.7em;stroke:var(--cream);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sc .l1{font-size:.95em;opacity:.9;text-shadow:none}.sc .l2{font-size:1em;color:var(--ar);margin-top:0}
+.sc.focus .ring{transform:scale(1.12);background:var(--gold);border-color:var(--gold)}
+.sc.focus .ring svg{stroke:#1a120c}
+
+/* Titres de section */
+.stitle{display:flex;align-items:center;gap:.9em;margin-bottom:1.1em}
+.stitle .fr{font-size:1.05em;letter-spacing:.24em;text-transform:uppercase;font-weight:600;opacity:.92}
+.stitle .arw{font-size:1.15em;color:var(--ar)}
+.stitle .kil{width:5.6em;height:.62em;border-radius:.1em;overflow:hidden;opacity:.9}
+
+/* Applis : arcs */
+.apps{position:absolute;left:4em;right:4em;top:45%}
+.arches{display:flex;gap:1.6em;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:1.4em 1.4em .4em;margin:-1.4em -1.4em -.4em;scroll-behavior:smooth;
+  --fl:0em;--fr:0em;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.arches::-webkit-scrollbar{display:none}
+.arches.more-l{--fl:6em}.arches.more-r{--fr:6em}   /* fondu sur le bord : d'autres applis à côté */
+.arch{cursor:pointer;display:flex;flex-direction:column;align-items:center;flex:0 0 9.6em;font-size:1.2em}
+.arch .door{position:relative;width:100%;aspect-ratio:1.4;transition:transform .22s ease}
+.arch svg.frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arch .logo{position:absolute;inset:30% 8% 6%;display:flex;align-items:center;justify-content:center}
+.arch .logo svg{height:2.4em;width:auto}
+.arch .logo.banner{inset:20% 3% 3%}
+.arch .logo img{width:100%;height:100%;object-fit:contain}
+.arch .logo b{font-weight:700;font-size:1.7em;letter-spacing:-.01em}
+.arch .lab{margin-top:.55em;text-align:center;line-height:1.15;transition:opacity .2s}
+.arch .lab .n1{font-size:1.02em;font-weight:500}.arch .lab .n2{font-size:1.04em;color:var(--ar)}
+.arch .ring{opacity:0;transition:opacity .2s}
+.arch.focus .door{transform:translateY(-.55em) scale(1.08)}
+.arch.focus .ring{opacity:1}
+.arch.moving .door{transform:translateY(-1.1em) scale(1.12);filter:drop-shadow(0 0 .7em rgba(230,192,122,.9))}.arch.moving .lab{color:var(--gold)}
+.arch:not(.focus) .lab{opacity:.78}
+
+/* Chaînes préférées */
+.channels{position:absolute;left:4em;right:4em;bottom:3.1em}
+.pills{display:flex;gap:1em;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:.6em 1.2em;margin:-.6em -1.2em;scroll-behavior:smooth;
+  --fl:0em;--fr:0em;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.pills::-webkit-scrollbar{display:none}
+.pills.more-l{--fl:5em}.pills.more-r{--fr:5em}   /* fondu sur le bord : il y a d'autres chaînes à côté */
+.pill{display:flex;align-items:center;gap:.8em;padding:.4em 1.3em .4em .4em;border-radius:3em;cursor:pointer;flex:0 0 auto;
+  background:rgba(12,9,7,.55);border:.08em solid rgba(230,192,122,.32);transition:transform .2s,border-color .2s,background .2s}
+.pill .disc{width:3.6em;height:3.6em;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f6efe2;border:.14em solid var(--gold)}
+.pill .disc img{width:78%;height:78%;object-fit:contain}
+.pill .disc span{font-weight:700;color:#3a2a1c;font-size:.95em}
+.pill .t1{font-size:1.15em;font-weight:500;white-space:nowrap}.pill .t2{font-size:1.12em;color:var(--ar);line-height:1.3}
+.pill.ghost{background:rgba(12,9,7,.3);border-style:dashed}
+.pill.ghost .disc{background:transparent;border-style:dashed;color:var(--gold);font-size:1em}
+.pill.ghost .disc svg{width:1.5em;height:1.5em;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round}
+.pill.focus{transform:scale(1.07);border-color:var(--gold);background:rgba(30,22,14,.85)}
+.pill.focus.ghost .disc{background:var(--gold)}.pill.focus.ghost .disc svg{stroke:#1a120c}
+
+.credit{position:absolute;right:4em;bottom:1.35em;font-size:.72em;opacity:.55;letter-spacing:.02em}
+.band{position:absolute;left:0;bottom:0;width:100%;height:.7em;opacity:.92;display:block}
+
+/* Sélecteur de chaînes */
+.picker{position:absolute;inset:0;z-index:5;display:none;background:rgba(7,5,4,.93)}
+.picker.open{display:flex}
+.p-side{width:24em;padding:3.4em 0 3em 4em;display:flex;flex-direction:column}
+.p-side h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:2.4em;line-height:1.05}
+.p-side .arw{font-family:'Reem Kufi';color:var(--ar);font-size:2.3em;margin-bottom:.4em}
+.p-side .hint{font-size:1em;opacity:.7;line-height:1.5;margin-bottom:1.6em}
+.p-side .hint .ar{font-size:1em;color:var(--ar)}
+.country{display:flex;justify-content:space-between;align-items:baseline;padding:.55em 1.1em;margin-right:2em;border-radius:.6em;cursor:pointer;font-size:1.15em;border:.08em solid transparent}
+.country .ar{color:var(--ar);font-size:1.05em}
+.country.sel{background:rgba(230,192,122,.12)}
+.country.focus{border-color:var(--gold);background:rgba(230,192,122,.2)}
+.p-main{flex:1;padding:3.4em 4em 3em 1em;overflow:hidden;display:flex;flex-direction:column}
+.p-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.2em}
+.p-head .cname{font-size:1.5em;font-weight:600}.p-head .cname .ar{color:var(--ar);margin-left:.6em}
+.p-head .count{font-size:1.1em;opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;overflow:hidden;padding:.4em;align-content:start}
+.card{display:flex;align-items:center;gap:.8em;padding:.7em .9em;border-radius:.9em;background:rgba(255,255,255,.05);border:.1em solid transparent;cursor:pointer;position:relative;min-height:4.6em}
+.card .disc{width:3em;height:3em;border-radius:50%;background:#f6efe2;flex:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card .disc img{width:80%;height:80%;object-fit:contain}
+.card .disc span{color:#3a2a1c;font-weight:700;font-size:.8em}
+.card .nm{font-size:1.05em;line-height:1.2}.card .nm .ar{display:block;color:var(--ar)}
+.card .chk{position:absolute;top:.5em;right:.6em;width:1.5em;height:1.5em;border-radius:50%;background:var(--gold);display:none;align-items:center;justify-content:center}
+.card .chk svg{width:.95em;stroke:#1a120c;stroke-width:3;fill:none}
+.card.fav .chk{display:flex}
+.card .sub{display:block;font-size:.78em;opacity:.62;margin-top:.25em}
+.card .disc.src{background:var(--c);color:#fff}.card .disc.src span{color:#fff;font-size:.95em;font-family:'Reem Kufi'}
+.picker.series .p-side #countries{display:none}
+.ptabs{display:flex;gap:.6em;margin:0 2em 1em 0}
+.ptab{flex:1;text-align:center;padding:.5em .4em;border-radius:.6em;cursor:pointer;border:.08em solid rgba(230,192,122,.3);font-size:1em;line-height:1.3}
+.ptab .ar{display:block;color:var(--ar)}
+.ptab.sel{background:rgba(230,192,122,.16);border-color:rgba(230,192,122,.6)}
+.ptab.focus{border-color:var(--gold);background:rgba(230,192,122,.3)}
+#countries{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:.2em 0}
+#countries::-webkit-scrollbar{display:none}
+.picker.series .p-side .ptabs{display:none}
+.picker.series .grid{grid-template-columns:repeat(3,1fr)}
+.card.fav{border-color:rgba(230,192,122,.45)}
+.card.focus{border-color:var(--gold);background:rgba(230,192,122,.18);transform:scale(1.03)}
+.toast{position:absolute;left:50%;bottom:6em;transform:translateX(-50%);background:rgba(12,9,7,.92);border:.08em solid var(--gold);padding:.8em 1.6em;border-radius:2em;font-size:1.15em;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none}
+.toast.show{opacity:1}
+.toast{z-index:30}
+/* Lecteur intégré */
+.ytbox{position:absolute;inset:0;z-index:25;background:#000;display:none}.ytbox.open{display:block}.ytbox iframe{width:100%;height:100%;border:0}.ythint{position:absolute;left:50%;bottom:2.5em;transform:translateX(-50%);background:rgba(12,9,7,.85);padding:.6em 1.4em;border-radius:2em;font-size:1.1em;white-space:nowrap;animation:ytfade 7s forwards}.ythint .ar{color:var(--ar)}@keyframes ytfade{0%,75%{opacity:1}100%{opacity:0}}
+.player{position:absolute;inset:0;z-index:20;background:#000;display:none}
+.player.open{display:block}
+.player video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.p-spin{position:absolute;left:50%;top:50%;width:4em;height:4em;margin:-2em;border-radius:50%;border:.32em solid rgba(230,192,122,.22);border-top-color:var(--gold);animation:spin 1s linear infinite;display:none}
+.player.loading .p-spin{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.p-radio{position:absolute;inset:0;display:none;place-items:center;text-align:center}
+.player.audio .p-radio{display:grid}
+.p-radio .lg{width:14em;height:14em;margin:0 auto 1.4em}
+.osd{position:absolute;left:3.2em;right:3.2em;bottom:2.8em;display:flex;align-items:center;gap:1.6em;padding:1.2em 2em;border-radius:1.6em;
+  background:linear-gradient(90deg,rgba(12,9,7,.94),rgba(12,9,7,.8));border:.08em solid rgba(230,192,122,.55);opacity:0;transition:opacity .45s}
+.osd.show{opacity:1}
+.lg{width:5em;height:5em;flex:none;border-radius:50%;background:var(--cream);display:grid;place-items:center;overflow:hidden}
+.lg img{width:78%;height:78%;object-fit:contain}.lg span{color:#2a1d12;font-weight:600;font-size:1.1em;padding:.3em}
+.osd .num{font-family:'Cormorant Garamond',serif;font-size:2.6em;color:var(--gold);min-width:1.6em;text-align:center}
+.osd .nm{font-size:2em;font-weight:600;line-height:1.15}.osd .na{font-size:2em;color:var(--ar);line-height:1.3}
+.osd .meta{margin-left:auto;text-align:right;font-size:1.15em;line-height:1.6;opacity:.9}
+.osd .meta .q{display:inline-block;border:.08em solid var(--gold);color:var(--gold);border-radius:.4em;padding:0 .5em;margin-bottom:.3em;font-weight:600}
+.tv.playing .life{display:none}.tv.playing .bg{animation-play-state:paused}
+
+
+/* Horloges cliquables → météo */
+.clock.f{padding:.5em .9em .6em;margin:-.5em -.9em -.6em;border-radius:1.2em;border:.1em solid transparent;transition:background .2s,border-color .2s,transform .2s;cursor:pointer}
+.clock.focus{background:rgba(12,9,7,.5);border-color:var(--gold);transform:scale(1.03)}
+.clock .hint{font-size:.85em;color:var(--gold);opacity:0;height:0;transition:opacity .2s;display:flex;gap:.6em}
+.clock.focus .hint{opacity:1;height:1.3em;margin-top:.25em}
+
+/* Écran météo */
+.meteo{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;padding:2.2em 3.4em 1.6em;font-size:1.16em;
+  background:radial-gradient(120% 90% at 18% 10%,var(--mt,#3a2a18) 0%,rgba(10,8,6,.97) 62%),#0a0806;transition:background .6s}
+.meteo.open{display:flex}
+.m-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.4em}
+.m-title .fr{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:2.6em;line-height:1}
+.m-title .arw{font-family:'Reem Kufi';color:var(--ar);font-size:2.2em;margin-left:.5em}
+.m-title .sub{font-size:1em;opacity:.7;margin-top:.3em}
+.m-tabs{display:flex;gap:1em}
+.m-tab{display:flex;align-items:baseline;gap:.6em;padding:.6em 1.6em;border-radius:3em;border:.1em solid rgba(230,192,122,.35);background:rgba(12,9,7,.5);font-size:1.3em;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+.m-tab .ar{color:var(--ar);font-size:1.1em}
+.m-tab.sel{background:rgba(230,192,122,.22);border-color:var(--gold)}
+.m-tab.focus{transform:scale(1.07);border-color:var(--gold);box-shadow:0 0 0 .12em var(--gold)}
+#m-main{flex:1;display:flex;flex-direction:column}
+.m-body{display:grid;grid-template-columns:27em 1fr;gap:2.2em;flex:1}
+.m-right{display:flex;flex-direction:column;justify-content:space-between}
+.m-now{display:flex;flex-direction:column}
+.m-now .big{display:flex;align-items:center;gap:1em}
+.m-now .ic svg{width:8.5em;height:8.5em;filter:drop-shadow(0 .3em 1em rgba(0,0,0,.4))}
+.m-now .t{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:8em;line-height:.9}
+.m-now .desc{font-size:1.6em;margin-top:.2em}.m-now .desc .ar{color:var(--ar);margin-left:.5em}
+.m-now .mm{font-size:1.15em;opacity:.85;margin-top:.3em}
+.m-facts{display:grid;grid-template-columns:1fr 1fr;gap:.7em 1.4em;margin-top:1.2em}
+.m-fact{background:rgba(255,255,255,.05);border:.06em solid rgba(230,192,122,.2);border-radius:.9em;padding:.6em .9em}
+.m-fact .l{font-size:.85em;opacity:.7;display:flex;justify-content:space-between;gap:.5em;white-space:nowrap}.m-fact .l .ar{color:var(--ar)}
+.m-fact .v{font-size:1.45em;font-weight:500;margin-top:.1em}
+.m-sec{font-size:1em;letter-spacing:.2em;text-transform:uppercase;font-weight:500;opacity:.9;display:flex;gap:.8em;align-items:baseline;margin:0 0 .7em}
+.m-sec .ar{letter-spacing:0;text-transform:none;color:var(--ar);font-size:1.2em}
+.m-hours{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.5em}
+.m-h{display:flex;flex-direction:column;align-items:center;gap:.25em;padding:.7em .2em;border-radius:1em;background:rgba(255,255,255,.04)}
+.m-h.now{background:rgba(230,192,122,.16);border:.06em solid rgba(230,192,122,.5)}
+.m-h .hh{font-size:1em;opacity:.85}.m-h svg{width:2.6em;height:2.6em}.m-h .tt{font-size:1.4em;font-weight:600}
+.m-rain{font-size:.85em;color:#9cc3e6;min-height:1.2em}
+.m-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.8em}
+.m-d{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:1.2em .5em 1.2em;border-radius:1.1em;background:rgba(255,255,255,.05);border:.06em solid rgba(230,192,122,.16)}
+.m-d.today{border-color:var(--gold);background:rgba(230,192,122,.12)}
+.m-d .dn{font-size:1.08em;font-weight:600;white-space:nowrap}.m-d .da{font-size:1.05em;color:var(--ar);margin-top:-.2em}
+.m-d svg{width:4.2em;height:4.2em;margin:.3em 0}
+.m-d .mx{font-size:1.55em;font-weight:600}.m-d .mn{opacity:.65;font-weight:400;margin-left:.3em;font-size:.85em}
+.m-bar{width:80%;height:.38em;border-radius:.2em;background:rgba(255,255,255,.08);position:relative;margin:.25em 0}
+.m-bar i{position:absolute;top:0;bottom:0;border-radius:.2em;background:linear-gradient(90deg,#7fb2e6,#f4d27a,#e88a4a)}
+.m-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:.95em;opacity:.65}
+/* Écran Personnaliser */
+.reglages{position:absolute;inset:0;z-index:7;display:none;flex-direction:column;padding:2em 3.4em 1.4em;font-size:1.02em;
+  background:radial-gradient(120% 90% at 18% 10%,#3a2a18 0%,rgba(10,8,6,.97) 62%),#0a0806}
+.reglages.open{display:flex}
+.r-body{display:flex;flex-direction:column;margin-top:.2em;max-width:80em}
+.r-row{display:grid;grid-template-columns:20em 1fr;align-items:center;gap:1.5em;padding:.55em 1.4em;margin-bottom:.6em;border-radius:1.2em;background:rgba(255,255,255,.05);border:.1em solid rgba(230,192,122,.18);cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.r-row .l{display:flex;flex-direction:column;font-size:1em;opacity:.8}.r-row .l .ar{color:var(--ar);font-size:1.1em}
+.r-row .v{display:flex;align-items:center;justify-content:space-between;gap:1em;font-size:1.6em;font-weight:500}
+.r-row .v .ar{color:var(--ar);font-size:.95em;margin-left:.5em}
+.r-row .arr{color:var(--gold);opacity:.35;font-size:.9em;padding:0 .3em;transition:opacity .2s}
+.r-row .n{font-size:.62em;opacity:.6;font-weight:400;margin-top:.15em}
+.r-row.focus{transform:scale(1.03);border-color:var(--gold);background:rgba(230,192,122,.14)}.r-row.focus .arr{opacity:1}
+.r-lab{font-size:1em;letter-spacing:.2em;text-transform:uppercase;font-weight:500;opacity:.9;display:flex;gap:.8em;align-items:baseline;margin:.8em 0 .8em}.r-lab .ar{letter-spacing:0;text-transform:none;color:var(--ar);font-size:1.2em}
+.r-apps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7em;max-height:13.2em;overflow-y:auto;scrollbar-width:none;padding:.35em;margin:-.35em}
+.r-apps::-webkit-scrollbar{display:none}
+.r-app .sw{font-weight:700;color:#1a120c;font-size:.9em}.r-lab small{letter-spacing:0;text-transform:none;opacity:.6;font-size:.85em}
+.r-app{display:flex;align-items:center;gap:.8em;padding:.75em 1em;border-radius:1em;background:rgba(255,255,255,.04);border:.1em solid rgba(230,192,122,.14);cursor:pointer;opacity:.5;transition:transform .2s,opacity .2s,border-color .2s}
+.r-app .sw{width:1.5em;height:1.5em;border-radius:.4em;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:.12em solid rgba(230,192,122,.6)}
+.r-app .sw svg{width:1.1em;height:1.1em;stroke:#1a120c;fill:none;stroke-width:3;stroke-linecap:round;display:none}
+.r-app.on{opacity:1}.r-app.on .sw{background:var(--gold);border-color:var(--gold)}.r-app.on .sw svg{display:block}
+.r-app .nm{font-size:1.1em;line-height:1.15}.r-app .nm .ar{display:block;color:var(--ar);font-size:.95em}.r-app .nm i{display:block;font-style:normal;font-size:.72em;opacity:.6}
+.r-app.focus{transform:scale(1.05);border-color:var(--gold);opacity:1}
+.reglages{overflow-y:auto;scrollbar-width:none}.reglages::-webkit-scrollbar{display:none}
+.r-pays{grid-template-columns:repeat(7,minmax(0,1fr));max-height:none}.r-pays .r-app{padding:.55em .8em}.r-pays~.r-save{margin-bottom:2.5em;scroll-margin-bottom:2em}.r-pays .r-app{scroll-margin:1em}
+.r-save{align-self:flex-start;margin-top:1.2em;padding:.7em 2.4em;border-radius:3em;background:var(--gold);color:#1a120c;font-weight:600;font-size:1.3em;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.r-save .ar{margin-left:.6em}.r-save.focus{transform:scale(1.08);box-shadow:0 0 0 .18em var(--cream)}
+.r-hello{font-size:1.1em;opacity:.85;margin:-.4em 0 .6em;max-width:62em}.r-hello .ar,.reglages .sub .ar{display:block;color:var(--ar);margin-top:.2em}
+.tv.uni{background:radial-gradient(120% 100% at 30% 0%,#4a3520 0%,#1a120c 55%,#0a0806 100%)}
+.m-load{font-size:1.4em;opacity:.7;margin-top:4em;text-align:center}
+</style>
+</head>
+<body>
+<div class="tv" id="tv">
+  <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div>
+  <video class="bg bgv" id="bgV" muted loop playsinline preload="none"></video>
+  <div class="life" id="life"><div class="haze h1"></div><div class="haze h2"></div><div class="glow"></div></div>
+  <div class="veil"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <!-- Motif kilim tissé : losange en escalier, rouge garance, indigo, safran, ivoire -->
+    <pattern id="kilim" width="16" height="8" patternUnits="userSpaceOnUse">
+      <rect width="16" height="8" fill="#8e2a24"/>
+      <path fill="#efe2c6" d="M7 0h2v1h2v1h2v1h2v2h-2v1h-2v1h-2v1H7v-1H5V6H3V5H1V3h2V2h2V1h2z"/>
+      <path fill="#1f2b4d" d="M7 2h2v1h2v2H9v1H7V5H5V3h2z"/>
+      <rect x="7" y="3" width="2" height="2" fill="#c98f2e"/>
+      <path fill="#c98f2e" d="M0 0h1v1H0zM15 0h1v1h-1zM0 7h1v1H0zM15 7h1v1h-1z"/>
+    </pattern>
+  </defs></svg>
+
+  <div class="clocks">
+    <div class="clock">
+      <div class="city" data-city="fr"></div>
+      <div class="time" id="t-fr">--:--</div>
+      <div class="meta"><span class="wx" id="w-fr"></span><span id="d-fr"></span></div>
+    </div>
+    <div class="ablaq"></div>
+    <div class="clock">
+      <div class="city" data-city="sy"></div>
+      <div class="time" id="t-sy">--:--</div>
+      <div class="meta"><span class="wx" id="w-sy"></span><span class="ar" id="d-sy"></span></div>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <div class="greet"><div class="fr" id="g-fr"></div><div class="arw" id="g-ar"></div></div>
+    <div class="shortcuts" id="shortcuts"></div>
+  </div>
+
+  <div class="apps">
+    <div class="stitle"><span class="fr">Mes applis</span><span class="arw ar">تطبيقاتي</span><svg class="kil"><rect width="100%" height="100%" fill="url(#kilim)"/></svg></div>
+    <div class="arches" id="arches"></div>
+  </div>
+
+  <div class="channels">
+    <div class="stitle"><span class="fr">Chaînes préférées</span><span class="arw ar">قنواتي المفضلة</span><svg class="kil"><rect width="100%" height="100%" fill="url(#kilim)"/></svg></div>
+    <div class="pills" id="pills"></div>
+  </div>
+
+  <div class="credit" id="credit"></div>
+  <svg class="band" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#kilim)"/></svg>
+
+  <div class="meteo" id="meteo">
+    <div class="m-head">
+      <div class="m-title"><div><span class="fr">Météo</span><span class="arw">الطقس</span></div><div class="sub" id="m-sub"></div></div>
+      <div class="m-tabs"><div class="m-tab f" data-c="fr" data-city="fr"></div><div class="m-tab f" data-c="sy" data-city="sy"></div></div>
+    </div>
+    <div id="m-main"></div>
+    <div class="m-foot"><span>Retour pour fermer · <span class="ar">رجوع للإغلاق</span></span><span>Open-Meteo</span></div>
+  </div>
+  <div class="reglages" id="reglages">
+    <div class="m-head"><div class="m-title"><div><span class="fr">Personnaliser</span><span class="arw">تخصيص</span></div>
+      <div class="sub">▲ ▼ pour circuler · ◀ ▶ pour changer · OK sur une appli pour l’afficher ou la cacher<span class="ar" dir="rtl">▲ ▼ للتنقل · ◀ ▶ للتغيير · OK لإظهار التطبيق أو إخفائه</span></div></div></div>
+    <div class="r-hello" id="r-hello"></div>
+    <div class="r-body">
+      <div class="r-row f" data-k="fr"></div><div class="r-row f" data-k="ar"></div><div class="r-row f" data-k="bg"></div>
+      <div class="r-lab"><span>Applis affichées</span><span class="ar">التطبيقات المعروضة</span><small>Les applis de votre box · OK pour ajouter ou retirer · les numéros donnent l’ordre (ou, sur l’accueil, appui long sur OK puis ◀ ▶) · autant que vous voulez : la rangée défile</small></div><div class="r-apps" id="r-apps"></div>
+      <div class="r-lab" id="r-pays-lab"><span>Pays des chaînes</span><span class="ar">بلدان القنوات</span><small>OK pour afficher ou cacher un pays · vos favoris restent toujours là</small></div><div class="r-apps r-pays" id="r-pays"></div>
+      <div class="r-save f" id="r-save">Enregistrer<span class="ar">حفظ</span></div>
+    </div>
+    <div class="m-foot"><span>Retour pour fermer sans changer · <span class="ar">رجوع للإغلاق دون تغيير</span></span><span>Modifiable à tout moment : raccourci « Personnaliser »</span></div>
+  </div>
+  <div class="picker" id="picker">
+    <div class="p-side">
+      <h2 id="p-t"></h2>
+      <div class="arw" id="p-ta"></div>
+      <div class="hint" id="p-h"></div>
+      <div class="ptabs" id="ptabs"></div><div id="countries"></div>
+    </div>
+    <div class="p-main">
+      <div class="p-head"><div class="cname" id="cname"></div><div class="count" id="count"></div></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+  <div class="player" id="player"><video id="pv" playsinline></video><div class="p-spin"></div>
+    <div class="p-radio"><div><div class="lg" id="p-rlg"></div><div class="nm" id="p-rnm" style="font-size:2.4em"></div></div></div>
+    <div class="osd" id="osd"></div></div>
+  <div class="ytbox" id="ytbox"><iframe id="ytf" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="ythint" id="ythint"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="hls.min.js"></script><script src="channels.js"></script><script src="stars.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const BR=window.Android||null;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2200)}
+function launch(pkg,label){if(BR)BR.launch(pkg);else toast('Ouvrirait : '+label)}
+
+/* ---------- Réglages de la famille : villes, applis, fond (premier lancement, puis raccourci « Personnaliser ») ---------- */
+/* [nom, nom en arabe, latitude, longitude] — ajoutez votre ville si elle manque ! */
+const FR_CITIES=[['Paris','باريس',48.8566,2.3522],['Marseille','مرسيليا',43.2965,5.3698],['Lyon','ليون',45.764,4.8357],['Toulouse','تولوز',43.6047,1.4442],
+ ['Nice','نيس',43.7102,7.262],['Nantes','نانت',47.2184,-1.5536],['Montpellier','مونبلييه',43.6108,3.8767],['Strasbourg','ستراسبورغ',48.5734,7.7521],
+ ['Bordeaux','بوردو',44.8378,-0.5792],['Lille','ليل',50.6292,3.0573],['Rennes','رين',48.1173,-1.6778],['Reims','ريمس',49.2583,4.0317],
+ ['Le Havre','لوهافر',49.4944,0.1079],['Saint-Étienne','سانت إتيان',45.4397,4.3872],['Toulon','تولون',43.1242,5.928],['Grenoble','غرونوبل',45.1885,5.7245],
+ ['Dijon','ديجون',47.322,5.0415],['Angers','أنجيه',47.4784,-0.5632],['Le Mans','لومان',48.0061,0.1996],['Clermont-Ferrand','كليرمون فيران',45.7772,3.087],
+ ['Tours','تور',47.3941,0.6848],['Limoges','ليموج',45.8336,1.2611],['Metz','ميتز',49.1193,6.1757],['Orléans','أورليان',47.903,1.9093],
+ ['Rouen','روان',49.4432,1.0999],['Mulhouse','ميلوز',47.7508,7.3359],['Caen','كان',49.1829,-0.3707],['Nancy','نانسي',48.6921,6.1844],
+ ['Perpignan','بربينيان',42.6887,2.8948],['Brest','بريست',48.3904,-4.4861],['Poitiers','بواتييه',46.5802,0.3404],['Besançon','بيزانسون',47.2378,6.0241],
+ ['Amiens','أميان',49.8941,2.2958],['Avignon','أفينيون',43.9493,4.8055],['Valence','فالانس',44.9334,4.8924]];
+/* [nom, nom en arabe, latitude, longitude, pays] */
+const AR_CITIES=[['Alep','حلب',36.2021,37.1343,'sy'],['Damas','دمشق',33.5138,36.2765,'sy'],['Homs','حمص',34.7324,36.7137,'sy'],['Hama','حماة',35.1318,36.7578,'sy'],
+ ['Lattaquié','اللاذقية',35.5317,35.7901,'sy'],['Tartous','طرطوس',34.889,35.8866,'sy'],['Idleb','إدلب',35.9306,36.6339,'sy'],['Deir ez-Zor','دير الزور',35.3359,40.1408,'sy'],
+ ['Raqqa','الرقة',35.9594,39.0079,'sy'],['Hassaké','الحسكة',36.5024,40.7477,'sy'],['Qamichli','القامشلي',37.0522,41.2311,'sy'],['Deraa','درعا',32.6189,36.1021,'sy'],
+ ['Soueïda','السويداء',32.709,36.5695,'sy'],['Afrin','عفرين',36.5117,36.8697,'sy'],
+ ['Beyrouth','بيروت',33.8938,35.5018,'lb'],['Tripoli','طرابلس',34.4367,35.8497,'lb'],['Saïda','صيدا',33.5571,35.3729,'lb'],['Tyr','صور',33.2705,35.2038,'lb'],
+ ['Zahlé','زحلة',33.8463,35.902,'lb'],['Baalbek','بعلبك',34.0047,36.211,'lb'],['Jounieh','جونية',33.9808,35.6178,'lb'],['Byblos','جبيل',34.123,35.6519,'lb']];
+const COUNTRY={sy:{fr:'Syrie',ar:'سوريا',tz:'Asia/Damascus',loc:'ar-SY'},lb:{fr:'Liban',ar:'لبنان',tz:'Asia/Beirut',loc:'ar-LB'}};
+const BGS=[['anim','Alep · la Citadelle animée','حلب · القلعة متحركة','Vidéo au coucher du soleil, photos le reste du temps'],
+ ['photos','Alep · photos de la Citadelle','حلب · صور القلعة','Plus léger pour les petites box'],
+ ['damas','Damas','دمشق','Place des Omeyyades et son épée, souk Hamidiyé, mosquée des Omeyyades, palais Azem'],
+ ['beyrouth','Beyrouth','بيروت','Place des Martyrs, Raouché, la corniche, place de l’Étoile, Zaitunay Bay'],
+ ['liban','Liban','لبنان','Harissa, Jeita, Beiteddine, Byblos, Baalbek, Tyr, les cèdres'],
+ ['syrie','Syrie','سوريا','Hama, Krak des Chevaliers, Apamée, Saint-Siméon, Arwad, Maaloula'],
+ ['uni','Fond uni','خلفية سادة','Le plus sobre']];
+let CFG;try{CFG=JSON.parse(localStorage.getItem('cfg')||'null')}catch(e){CFG=null}
+const firstRun=!CFG||!CFG.done;
+CFG=Object.assign({fr:'Paris',ar:'Alep',bg:'anim'},CFG||{});
+const CITY={fr:{},sy:{}};
+function setCities(){const f=FR_CITIES.find(c=>c[0]===CFG.fr)||FR_CITIES[0],a=AR_CITIES.find(c=>c[0]===CFG.ar)||AR_CITIES[0],K=COUNTRY[a[4]];
+ Object.assign(CITY.fr,{fr:f[0],ar:f[1],la:f[2],lo:f[3],tz:'Europe/Paris',loc:'ar'});
+ Object.assign(CITY.sy,{fr:a[0],ar:a[1],la:a[2],lo:a[3],tz:K.tz,loc:K.loc});
+ document.querySelectorAll('[data-city]').forEach(e=>{const C=CITY[e.dataset.city];e.innerHTML=`<span>${C.fr}</span><span class="ar">${C.ar}</span>`})}
+setCities();
+
+/* ---------- Icônes ---------- */
+const IC={
+ cast:'<svg viewBox="0 0 24 24"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4"/><circle cx="2.5" cy="20" r=".6"/></svg>',
+ cc:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg>',
+ shield:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ sliders:'<svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+ list:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>'};
+const WX={
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="#f4d27a" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="#e9dfc4" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+ cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="#f4e7cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/></svg>',
+ part:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke="#f4d27a" d="M8 3v1.5M3.5 8H2M4.6 4.6l1 1M12.2 5.4l-1 1"/><path stroke="#f4d27a" d="M5.2 11A3.5 3.5 0 0 1 11 6.6"/><path stroke="#f4e7cf" d="M9 20h9a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.2A2.9 2.9 0 0 0 9 20z"/></svg>',
+ rain:'<svg viewBox="0 0 24 24" fill="none" stroke="#f4e7cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 15z"/><path stroke="#9cc3e6" d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/></svg>',
+ snow:'<svg viewBox="0 0 24 24" fill="none" stroke="#f4e7cf" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>',
+ fog:'<svg viewBox="0 0 24 24" fill="none" stroke="#f4e7cf" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></svg>',
+ storm:'<svg viewBox="0 0 24 24" fill="none" stroke="#f4e7cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 15z"/><path stroke="#f4d27a" d="M12 15l-2 4h3l-2 4"/></svg>'};
+const wxIcon=(c,day)=>c<=1?(day?WX.sun:WX.moon):c===2?WX.part:c===3?WX.cloud:c<=48?WX.fog:c<=67||(c>=80&&c<=82)?WX.rain:c<=77||c===85||c===86?WX.snow:WX.storm;
+
+/* ---------- Raccourcis ---------- */
+const SHORT=[
+ {i:'cast',fr:'Recopie',ar:'عرض الشاشة',pkg:'com.ionitech.airscreen',go:()=>launch('com.ionitech.airscreen','AirScreen')},
+ {i:'shield',fr:'VPN',ar:'في بي إن',pkg:'com.nordvpn.android',go:()=>launch('com.nordvpn.android','NordVPN')},
+ ...(!BR||(BR.installed&&BR.installed('fr.local.soustitres'))?[{i:'cc',fr:'Sous-titres',ar:'الترجمة',go:()=>BR?BR.soustitres():toast('Allumerait / éteindrait les sous-titres')}]:[]),
+ {i:'sliders',fr:'Personnaliser',ar:'تخصيص',go:()=>openCfg()},
+ {i:'gear',fr:'Réglages',ar:'الإعدادات',go:()=>BR?BR.settings():toast('Ouvrirait : Réglages')}];
+SHORT.filter(s=>!s.pkg||!BR||!BR.installed||BR.installed(s.pkg)).forEach(s=>{const d=document.createElement('div');d.className='sc f';d.dataset.row='0';d.innerHTML=`<div class="ring">${IC[s.i]}</div><div class="l1">${s.fr}</div><div class="l2 ar">${s.ar}</div>`;d.onclick=s.go;$('shortcuts').append(d)});
+
+/* ---------- Applis (arcs en pierre) ---------- */
+const LOGO={
+ yt:'<svg viewBox="0 0 68 48"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.7C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6c5.3 1.4 26.5 1.4 26.5 1.4s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#ff0000"/><path d="M45 24 27 14v20" fill="#fff"/></svg>',
+ sc:'<svg viewBox="0 0 64 30"><g fill="#fff"><path d="M27 4a12 12 0 0 1 22 4 7 7 0 1 1 1 14H27z"/><rect x="23" y="6" width="2.2" height="16" rx="1.1"/><rect x="19" y="9" width="2.2" height="13" rx="1.1"/><rect x="15" y="8" width="2.2" height="14" rx="1.1"/><rect x="11" y="11" width="2.2" height="11" rx="1.1"/><rect x="7" y="12" width="2.2" height="10" rx="1.1"/><rect x="3" y="15" width="2.2" height="7" rx="1.1"/></g></svg>',
+ tv:'<svg viewBox="0 0 24 24" fill="none" stroke="#efe2c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 3l4 4 4-4"/></svg>'};
+const APPS=[
+ {id:'yt',fr:'YouTube',ar:'يوتيوب',pkg:'com.google.android.youtube.tv',bg:'#ffffff',logo:LOGO.yt},
+ {id:'netflix',fr:'Netflix',zoom:0.9,cy:595,ar:'نتفليكس',pkg:'com.netflix.ninja',bg:'#0b0b0b',txt:'NETFLIX',fg:'#e50914',sz:1.35},
+ {id:'prime',fr:'Prime Video',ar:'برايم فيديو',pkg:'com.amazon.amazonvideo.livingroom',bg:'#00a8e1',txt:'prime',fg:'#fff',sz:1.8},
+ {id:'disney',fr:'Disney+',ar:'ديزني+',pkg:['fr.freebox.disneypluslauncher','com.disney.disneyplus'],bg:'#0e1a4f',txt:'Disney+',fg:'#fff',sz:1.5,font:"'Cormorant Garamond',serif"},
+ {id:'tf1',fr:'TF1+',zoom:0.92,cy:595,ar:'تي إف ١',pkg:['fr.tf1.mytf1.free','fr.tf1.mytf1'],bg:'#1446d6',txt:'TF1+',fg:'#fff'},
+ {id:'m6',fr:'M6+',zoom:0.95,cy:595,ar:'إم ٦',pkg:['fr.m6.m6replay.free','fr.m6.m6replay'],bg:'#141414',txt:'M6+',fg:'#ffd400'},
+ {id:'shahid',fr:'Shahid',ar:'شاهد',pkg:'net.mbc.shahidTV',bg:'#00b386',txt:'شاهد',fg:'#fff',font:"'Reem Kufi'",sz:1.9},
+ {id:'soundcloud',fr:'SoundCloud',ar:'ساوند كلاود',pkg:'com.soundcloud.android',bg:'#ff5500',logo:LOGO.sc},
+ {id:'series',fr:'Séries',ar:'مسلسلات',bg:'#6b1f1a',txt:'مسلسلات',fg:'#f3e6c8',font:"'Reem Kufi'",sz:1.75,go:()=>openSeries()}];
+const ARCH='M22,996 L22,440 C22,236 372,74 700,22 C1028,74 1378,236 1378,440 L1378,996';
+/* Le paquet installé parmi ceux proposés (ex. TF1+ version Freebox ou version standard) */
+const pkgOf=a=>{const L=[].concat(a.pkg||[]);return BR&&BR.installed?L.find(p=>BR.installed(p))||null:L[0]||null};
+function launchApp(a){const p=pkgOf(a);if(p||!BR)launch(p||a.pkg,a.fr);else{toast('Installation de '+a.fr+' · تثبيت');BR.store([].concat(a.pkg).slice(-1)[0])}}
+/* Tuiles : celles choisies dans Personnaliser, parmi les applis installées sur la box, plus la tuile Séries.
+   Les applis connues (APPS) ont un joli logo ; les autres prennent la bannière ou l'icône fournie par Android. */
+let INST=null;const readInst=()=>{try{if(BR&&BR.apps)INST=JSON.parse(BR.apps())}catch(e){}};readInst();
+const installedList=()=>INST||APPS.filter(a=>a.pkg).map(a=>({p:[].concat(a.pkg)[0],n:a.fr,tv:true}));  // aperçu sans box
+const knownFor=p=>APPS.find(a=>[].concat(a.pkg||[]).includes(p));
+function tileFor(id){if(id==='series')return APPS.find(a=>a.id==='series');
+ const k=knownFor(id);if(k)return Object.assign({},k,{pkg:id});
+ const it=installedList().find(x=>x.p===id);if(!it)return null;
+ return {id,fr:it.n,ar:'',pkg:id,bg:'#2a211a',txt:it.n.length>12?it.n.slice(0,11)+'…':it.n,fg:'#f3e6c8',sz:1.15}}
+function defaultTiles(){const L=installedList().map(x=>x.p),t=[];
+ APPS.forEach(a=>{if(a.id==='series'){t.push('series');return}const q=[].concat(a.pkg||[]).find(x=>L.includes(x));if(q)t.push(q)});return t}
+function drawApps(){setTimeout(()=>rowEdges($('arches')),50);$('arches').innerHTML='';if(!Array.isArray(CFG.tiles))CFG.tiles=defaultTiles();
+CFG.tiles.map(tileFor).filter(Boolean).forEach((a,i)=>{const d=document.createElement('div');d.className='arch f';d.dataset.row='1';d.dataset.tid=a.id==='series'?'series':[].concat(a.pkg)[0];const pkg=pkgOf(a);
+ d.innerHTML=`<div class="door"><svg class="frame" viewBox="0 0 1400 1000">
+  <defs><clipPath id="pl${i}"><rect x="118" y="300" width="1164" height="655" rx="46"/></clipPath><linearGradient id="ni${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0a08"/><stop offset="1" stop-color="#2a1f17"/></linearGradient><clipPath id="cp${i}"><path d="${ARCH} Z"/></clipPath>
+   <linearGradient id="sh${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
+  <path d="${ARCH}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="46"/>
+  <path class="ring" d="${ARCH}" fill="none" stroke="rgba(230,192,122,.5)" stroke-width="96"/>
+  <g clip-path="url(#cp${i})"><rect width="1400" height="1000" fill="${a.bg}"/><g class="pic"></g><rect width="1400" height="1000" fill="url(#sh${i})"/></g>
+  <path d="${ARCH}" fill="none" stroke="#efe2c6" stroke-opacity=".85" stroke-width="12"/>
+  <g class="ring"><path d="${ARCH}" fill="none" stroke="#efe2c6" stroke-width="40"/><path d="${ARCH}" fill="none" stroke="#2b2622" stroke-width="40" stroke-dasharray="62 62"/></g>
+ </svg><div class="logo">${a.logo||`<b style="color:${a.fg};font-size:${a.sz||1.7}em;font-family:${a.font||'Inter'}">${a.txt}</b>`}</div></div>
+ <div class="lab"><div class="n1">${a.fr}</div><div class="n2 ar">${a.ar}</div></div>`;
+ d.onclick=a.go||(()=>launchApp(a));$('arches').append(d);
+ if(pkg&&BR&&BR.banner){try{const j=JSON.parse(BR.banner(pkg));if(j.img&&!j.icon){
+  if(j.bg)d.querySelector('g[clip-path] rect').setAttribute('fill',j.bg);
+  const z=a.zoom||1.27,w=1400*z,h=w*9/16;
+  d.querySelector('.pic').innerHTML=`<image href="${j.img}" x="${700-w/2}" y="${(a.cy||595)-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
+  d.querySelector('.logo').style.display='none'}else if(j.img&&!knownFor(pkg)){d.querySelector('.logo').innerHTML=`<img src="${j.img}" alt="" style="width:auto;height:3.4em">`}}catch(e){}}})}
+drawApps();
+
+/* ---------- Chaînes préférées (sauvegardées) ---------- */
+const CH=window.CHANNELS||[];const byId=Object.fromEntries(CH.map(c=>[c.id,c]));
+/* Pays cachés par la famille (Personnaliser) : CFG.hide = liste de groupes « pays » */
+const CHS=()=>CH.filter(c=>!(CFG.hide||[]).includes(c.g));
+const DEFAULT_FAV=['Al Jazeera','Syria TV','Halab Today TV'].map(n=>(CH.find(c=>c.n===n)||{}).id).filter(Boolean);
+let fav;try{fav=JSON.parse(localStorage.getItem('fav')||'null')}catch(e){fav=null}
+if(!Array.isArray(fav))fav=DEFAULT_FAV;fav=fav.filter(id=>byId[id]);
+const saveFav=()=>localStorage.setItem('fav',JSON.stringify(fav));
+const disc=c=>c.l?`<img src="${c.l}" alt="">`:`<span>${(c.a||c.n).split(' ').slice(0,2).join(' ')}</span>`;
+const dispName=c=>c.n.replace(/\s+Egypt$/,' Égypte');
+function drawPills(){const P=$('pills');P.innerHTML='';
+ fav.forEach(id=>{const c=byId[id];const d=document.createElement('div');d.className='pill f';d.dataset.row='2';
+  d.innerHTML=`<div class="disc">${disc(c)}</div><div><div class="t1">${dispName(c)}</div>${c.a?`<div class="t2 ar">${c.a}</div>`:`<div class="t2 ar">${c.ga}</div>`}</div>`;
+  d.onclick=()=>openPlayer(fav.map(x=>byId[x]),fav.indexOf(id));P.append(d)});
+ const add=document.createElement('div');add.className='pill ghost f';add.dataset.k='add';add.dataset.row='2';
+ add.innerHTML=`<div class="disc">${IC.plus}</div><div><div class="t1">${fav.length?'Ajouter / modifier':'Ajouter'}</div><div class="t2 ar">${fav.length?'إضافة أو تعديل':'إضافة قناة'}</div></div>`;
+ add.onclick=openPicker;P.append(add);
+ const all=document.createElement('div');all.className='pill ghost f';all.dataset.k='all';all.dataset.row='2';
+ all.innerHTML=`<div class="disc">${IC.list}</div><div><div class="t1">Toutes les chaînes</div><div class="t2 ar">كل القنوات</div></div>`;
+ all.onclick=()=>openPicker('watch');P.prepend(all);requestAnimationFrame(()=>{if(typeof pillsEdges==='function')pillsEdges()})}
+
+/* ---------- Sélecteur ---------- */
+let gk=localStorage.getItem('gk')==='t'?'t':'g';   // chaînes rangées par pays (g) ou par thème (t)
+const gAr=c=>gk==='t'?c.ta:c.ga;
+const groups=()=>[...new Set(CHS().map(c=>c[gk]).filter(Boolean))];let curG=groups()[0];
+function drawTabs(){const T=$('ptabs');T.innerHTML='';[['g','Par pays','حسب البلد'],['t','Par thème','حسب النوع']].forEach(([k,f,a])=>{
+ const d=document.createElement('div');d.className='ptab f'+(k===gk?' sel':'');d.dataset.k2=k;d.innerHTML=`${f}<span class="ar">${a}</span>`;d.onclick=()=>setGk(k);T.append(d)})}
+function setGk(k){if(k===gk)return;gk=k;localStorage.setItem('gk',k);curG=groups()[0];drawTabs();drawCountries();drawGrid();setFocus(document.querySelector(`.ptab[data-k2="${k}"]`))}
+function drawCountries(){const C=$('countries');C.innerHTML='';groups().forEach(g=>{const c0=CH.find(c=>c[gk]===g);const d=document.createElement('div');d.className='country f'+(g===curG?' sel':'');d.dataset.g=g;
+ d.innerHTML=`<span>${g}</span><span class="ar">${gAr(c0)}</span>`;d.onfocus=()=>{};d.onclick=()=>{curG=g;drawGrid();focusFirstCard()};C.append(d)})}
+function drawGrid(){const G=$('grid');G.innerHTML='';const c0=CH.find(c=>c[gk]===curG);$('cname').innerHTML=`${curG}<span class="ar">${gAr(c0)}</span>`;
+ setCount();
+ document.querySelectorAll('.country').forEach(e=>e.classList.toggle('sel',e.dataset.g===curG));
+ CHS().filter(c=>c[gk]===curG).forEach(c=>{const d=document.createElement('div');d.className='card f'+(fav.includes(c.id)?' fav':'');d.dataset.id=c.id;
+  d.innerHTML=`<div class="disc">${disc(c)}</div><div class="nm">${c.n}${c.a?`<span class="ar">${c.a}</span>`:''}</div><div class="chk">${IC.check}</div>`;
+  d.onclick=()=>pmode==='watch'?playCh(c):toggleFav(c.id,d);G.append(d)})}
+function toggleFav(id,el){const k=fav.indexOf(id);if(k>=0){fav.splice(k,1);el.classList.remove('fav');toast('Retirée · تمت الإزالة')}
+ else{if(fav.length>=6){toast('6 chaînes maximum · ٦ قنوات كحد أقصى');return}fav.push(id);el.classList.add('fav');toast('Ajoutée · تمت الإضافة')}
+ saveFav();setCount();drawPills()}
+let pmode='edit',opener=null;
+/* ---------- Séries syriennes et libanaises : une tuile, toutes les sources gratuites et légales ---------- */
+const YT='com.google.android.youtube.tv';
+const SERIES=[
+ {fr:'Dubai+',ar:'دبي بلس',sub:'Séries arabes · gratuit avec pubs',c:'#5b2a86',t:'D+',app:'com.dotcomlb.dcn'},
+ {fr:'Bab al-Hara · Bassam al-Malla',ar:'باب الحارة · بسام الملا',sub:'Chaîne officielle du réalisateur',c:'#8a5a2b',t:'باب',yt:'UCeUui1Xrc7LGxyBy8h-vo_w'},
+ {fr:'Shoof Drama',ar:'شوف دراما',sub:'Séries shami · Haret Shoof',c:'#b3261e',t:'شوف',yt:'UCgd_tWU4X7s10DKdgt-XDNQ'},
+ {fr:'Shoof Drama 2',ar:'شوف دراما ٢',sub:'Suite des histoires de la hara',c:'#b3261e',t:'٢',yt:'UC25ZB5ZMqLQwxFDV9FHvF8g'},
+ {fr:'Haret Shoof',ar:'حارة شوف',sub:'Épisodes et compilations',c:'#b3261e',t:'حارة',yt:'UC8uX-aA8be9Xfdj6bO5KsfA'},
+ {fr:'Kaband Media',ar:'قبنض ميديا',sub:'Producteur syrien · Zuqaq al-Jinn…',c:'#1f4e5f',t:'قبنض',yt:'UChRKhwNy90n-UMGrJGny3Fg'},
+ {fr:'MTV Lebanon · site',ar:'إم تي في لبنان',sub:'Séries libanaises · en partie gratuit',c:'#c8102e',t:'MTV',web:'https://www.mtv.com.lb/vod/ar'},
+ {fr:'MTV Lebanon · YouTube',ar:'إم تي في على يوتيوب',sub:'Émissions et séries',c:'#c8102e',t:'▶',yt:'UCnkTo_wMqGtLiA4xX7roORg'},
+ {fr:'Aflamuna',ar:'أفلامنا',sub:'Cinéma arabe indépendant',c:'#2f5d3a',t:'أفلام',web:'https://aflamuna.org/community/films'}];
+function goSeries(x){if(x.yt){openYtUploads(x.yt);return}
+ if(!BR){toast('Ouvrirait : '+x.fr);return}
+ if(x.app){if(BR.installed(x.app))BR.launch(x.app);else{toast('Installation de '+x.fr+' · تثبيت');BR.store(x.app)}}
+ else if(x.yt)openYtUploads(x.yt);else if(x.web)BR.web(x.web)}
+function openSeries(){pmode='series';opener=cur;$('p-t').textContent='Séries syriennes et libanaises';$('p-ta').textContent='مسلسلات سورية ولبنانية';
+ $('p-h').innerHTML='Gratuit et officiel · OK pour ouvrir · Retour pour fermer<br><span class="ar">مجاني ورسمي · OK للفتح · رجوع للإغلاق</span>';
+ $('picker').classList.add('open','series');$('countries').innerHTML='';$('cname').innerHTML='Toutes les sources<span class="ar">كل المصادر</span>';$('count').textContent=SERIES.length+' sources';
+ const G=$('grid');G.innerHTML='';SERIES.forEach(x=>{const d=document.createElement('div');d.className='card f';
+  d.innerHTML=`<div class="disc src" style="--c:${x.c}"><span>${x.t}</span></div><div class="nm">${x.fr}<span class="ar">${x.ar}</span><span class="sub">${x.sub}</span></div>`;
+  d.onclick=()=>goSeries(x);G.append(d)});focusFirstCard()}
+const PM={edit:{t:'Mes chaînes préférées',ta:'قنواتي المفضلة',h:'OK pour ajouter ou retirer · Retour pour fermer<br><span class="ar">OK للإضافة أو الحذف · رجوع للإغلاق</span>'},
+ watch:{t:'Toutes les chaînes',ta:'كل القنوات',h:'OK pour regarder · Appui long sur OK pour ajouter aux favorites<br><span class="ar">OK للمشاهدة · ضغطة طويلة على OK للإضافة إلى المفضلة</span>'}};
+function setCount(){const n=CHS().filter(c=>c[gk]===curG).length;$('count').textContent=pmode==='watch'?`${n} chaînes  ·  ★ ${fav.length} / 6`:`${fav.length} / 6 favorites · ${fav.length} / ٦`}
+function playCh(c){const l=CHS().filter(x=>x[gk]===c[gk]);openPlayer(l,l.indexOf(c))}
+
+/* ---------- Lecteur intégré (hls.js) : meilleure qualité, zapping ▲▼ ---------- */
+const PL=$('player'),PV=$('pv');let hls=null,plist=[],pidx=0,pBack=null,osdT=0,zapT=0,curQ='';
+const lgHtml=c=>c.l?`<img src="${c.l}" alt="">`:`<span>${(c.a||c.n).split(' ').slice(0,2).join(' ')}</span>`;
+function showOsd(stay){const c=plist[pidx];if(!c)return;const n=plist.length;
+ $('osd').innerHTML=`<div class="num">${pidx+1}</div><div class="lg">${lgHtml(c)}</div><div><div class="nm">${dispName(c)}${fav.includes(c.id)?' <span style="color:var(--gold)">★</span>':''}</div>${c.a?`<div class="na ar">${c.a}</div>`:''}</div>
+  <div class="meta">${curQ?`<span class="q">${curQ}</span><br>`:''}${pidx+1} / ${n} · ${c.g} · <bdi class="ar">${c.ga}</bdi><br>▲▼ changer de chaîne · <bdi class="ar">تغيير القناة</bdi></div>`;
+ $('osd').classList.add('show');clearTimeout(osdT);if(!stay)osdT=setTimeout(()=>$('osd').classList.remove('show'),4500)}
+function stopHome(){$('tv').classList.add('playing');clearTimeout(bgT);clearTimeout(birdT);
+ V.pause();V.removeAttribute('src');V.load();V.classList.remove('on')}
+function resumeHome(){$('tv').classList.remove('playing');per=null;showBg()}
+/* ---------- YouTube sans compte (lecteur intégré, comme « invité ») ---------- */
+let ytBack=null,ytPaused=false;const ytOpen=()=>$('ytbox').classList.contains('open');
+const YTE='https://www.youtube-nocookie.com/embed/';
+function ytShow(src,hint){ytBack=cur;ytPaused=false;stopHome();
+ $('ytf').src=src+'&autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+ const h=$('ythint');h.innerHTML=hint;h.style.animation='none';void h.offsetWidth;h.style.animation='';$('ytbox').classList.add('open')}
+function ytCmd(f){try{$('ytf').contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*')}catch(e){}}
+/* une chaîne en direct (champ yt = https://www.youtube.com/channel/UC…/live) */
+function openYt(c){const m=(c.yt||'').match(/channel\/(UC[\w-]+)/);
+ if(!m){if(BR&&BR.open)BR.open(c.yt,'com.google.android.youtube.tv');return}
+ ytShow(YTE+'live_stream?channel='+m[1],'Retour pour fermer · <span class="ar">رجوع للإغلاق</span>')}
+/* toutes les vidéos d'une chaîne (liste « uploads » = UU + identifiant de la chaîne) */
+function openYtUploads(uc){ytShow(YTE+'videoseries?list=UU'+uc.slice(2),
+ '◀ ▶ vidéo précédente / suivante · OK pause · Retour pour fermer<br><span class="ar">◀ ▶ السابق / التالي · OK إيقاف مؤقت · رجوع للإغلاق</span>')}
+function closeYt(){if(!ytOpen())return;$('ytf').src='about:blank';$('ytbox').classList.remove('open');resumeHome();
+ setFocus(ytBack&&document.body.contains(ytBack)?ytBack:document.querySelector('#pills .pill'))}
+function ytKey(k){if(k==='back')closeYt();else if(k==='left')ytCmd('previousVideo');else if(k==='right')ytCmd('nextVideo');
+ else if(k==='ok'){ytPaused=!ytPaused;ytCmd(ytPaused?'pauseVideo':'playVideo')}}
+function openPlayer(list,i){const c0=list[Math.max(0,i)];if(c0&&c0.yt){openYt(c0);return}
+ list=list.filter(x=>x&&!x.yt);i=list.indexOf(c0);if(!list.length)return;plist=list;pidx=Math.max(0,i);
+ if(!PL.classList.contains('open')){pBack=cur;stopHome();PL.classList.add('open')}tune()}
+function killHls(){if(hls){try{hls.destroy()}catch(e){}hls=null}PV.removeAttribute('src');PV.load()}
+function tune(){const c=plist[pidx];killHls();curQ='';PL.classList.remove('audio');PL.classList.add('loading');showOsd(true);
+ const fail=why=>{console.log('LECTEUR échec '+c.n+' : '+why);closePlayer();
+  if(BR){toast('Lecteur de secours · مشغل احتياطي');BR.play(c.u,c.n)}else toast('Chaîne indisponible · القناة غير متاحة')};
+ if(window.Hls&&Hls.isSupported()){
+  hls=new Hls({abrEwmaDefaultEstimate:8e6,capLevelToPlayerSize:false,maxBufferLength:24,backBufferLength:10,
+   manifestLoadingMaxRetry:2,levelLoadingMaxRetry:3,fragLoadingMaxRetry:4});
+  let rec=0;const h=hls;
+  h.on(Hls.Events.ERROR,(e,d)=>{if(h!==hls||!d.fatal)return;if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&rec++<1){h.recoverMediaError();return}console.log('LECTEUR détail '+d.details+' code='+(d.response&&d.response.code)+' txt='+(d.response&&d.response.text)+' err='+(d.error&&d.error.message)+' url='+(d.url||d.context&&d.context.url));fail(d.details)});
+  h.on(Hls.Events.MANIFEST_PARSED,()=>{PV.play().catch(()=>{})});
+  h.on(Hls.Events.LEVEL_SWITCHED,(e,d)=>{const L=h.levels[d.level];curQ=L&&L.height?(L.height>=1080?'HD 1080p':L.height>=720?'HD 720p':L.height+'p'):'';
+   console.log('LECTEUR '+c.n+' qualité '+(L?L.width+'x'+L.height+' '+Math.round(L.bitrate/1e3)+'k':'?'));if($('osd').classList.contains('show'))showOsd()});
+  h.loadSource(c.u);h.attachMedia(PV)}
+ else if(PV.canPlayType('application/vnd.apple.mpegurl')){PV.src=c.u;PV.play().catch(()=>fail('natif'))}
+ else fail('hls absent')}
+PV.addEventListener('playing',()=>{PL.classList.remove('loading');const c=plist[pidx];
+ if(c&&!PV.videoWidth){PL.classList.add('audio');$('p-rlg').innerHTML=lgHtml(c);$('p-rnm').textContent=dispName(c)}
+ showOsd()});
+PV.addEventListener('waiting',()=>PL.classList.add('loading'));
+function zap(d){const n=plist.length;if(n<2)return;pidx=(pidx+d+n)%n;curQ='';showOsd(true);clearTimeout(zapT);zapT=setTimeout(tune,450)}
+function closePlayer(){if(!PL.classList.contains('open'))return;clearTimeout(zapT);killHls();PL.classList.remove('open','loading','audio');$('osd').classList.remove('show');
+ resumeHome();const b=pBack;setFocus(b&&document.body.contains(b)?b:(document.querySelector('#pills .pill')||document.querySelector('.arch')))}
+function playerKey(k){if(k==='back')closePlayer();else if(k==='up')zap(-1);else if(k==='down')zap(1);
+ else if(k==='okLong'){const c=plist[pidx];toggleFav(c.id,document.createElement('div'));showOsd()}else showOsd()}
+function openPicker(mode){$('picker').classList.remove('series');pmode=mode==='watch'?'watch':'edit';opener=cur;const m=PM[pmode];$('p-t').textContent=m.t;$('p-ta').textContent=m.ta;$('p-h').innerHTML=m.h;
+ $('picker').classList.add('open');if(!groups().includes(curG))curG=groups()[0];drawTabs();drawCountries();drawGrid();setFocus(pmode==='watch'?(document.querySelector('.card')||document.querySelector('.country.sel')):document.querySelector('.country.sel'))}
+function closePicker(){$('picker').classList.remove('open','series');setFocus(opener&&document.body.contains(opener)?opener:(opener&&opener.dataset.k&&document.querySelector(`[data-k="${opener.dataset.k}"]`))||(document.querySelectorAll('#pills .pill')[fav.length]||document.querySelector('.arch')))}
+function focusFirstCard(){const c=document.querySelector('.card');if(c)setFocus(c)}
+
+/* ---------- Navigation télécommande (spatiale) ---------- */
+let cur=null;
+function scope(){return $('reglages').classList.contains('open')?$('reglages'):$('meteo').classList.contains('open')?$('meteo'):$('picker').classList.contains('open')?$('picker'):$('tv')}
+function setFocus(el){if(!el)return;if(cur)cur.classList.remove('focus');cur=el;el.classList.add('focus');
+ if(el.classList.contains('card')||el.classList.contains('r-app'))el.scrollIntoView({block:'nearest'});
+ if(el.closest&&el.closest('#reglages'))el.scrollIntoView({block:'nearest'});
+ if(el.classList.contains('pill'))pillsTo(el);
+ if(el.classList.contains('arch'))rowTo($('arches'),el);
+ if(el.classList.contains('m-tab')&&el.dataset.c!==mCity)showMeteo(el.dataset.c);
+ if(el.classList.contains('country')){el.scrollIntoView({block:'nearest'});if(el.dataset.g!==curG){curG=el.dataset.g;drawGrid()}}
+ if(el.classList.contains('ptab')&&el.dataset.k2!==gk)setGk(el.dataset.k2)}
+/* Chaînes préférées : la rangée défile pour garder la chaîne choisie à l'écran */
+function pillsEdges(){const P=$('pills');P.classList.toggle('more-l',P.scrollLeft>4);P.classList.toggle('more-r',P.scrollLeft+P.clientWidth<P.scrollWidth-4)}
+function pillsTo(el){const P=$('pills'),m=P.clientWidth*.12,l=el.offsetLeft-P.offsetLeft,r=l+el.offsetWidth;
+ if(l-m<P.scrollLeft)P.scrollLeft=Math.max(0,l-m);else if(r+m>P.scrollLeft+P.clientWidth)P.scrollLeft=r+m-P.clientWidth}
+$('pills').addEventListener('scroll',pillsEdges);addEventListener('resize',pillsEdges);
+/* Applis : même principe, la rangée défile quand il y en a plus que l'écran n'en montre */
+let moving=null;
+function startMove(el){moving=el;el.classList.add('moving');toast('◀ ▶ pour déplacer · OK pour poser — ◀ ▶ للتحريك · OK للتثبيت')}
+function moveTile(d){const el=moving,sib=d<0?el.previousElementSibling:el.nextElementSibling;if(!sib||!sib.classList.contains('arch'))return;
+ if(d<0)el.parentNode.insertBefore(el,sib);else el.parentNode.insertBefore(sib,el);rowTo($('arches'),el);rowEdges($('arches'))}
+function endMove(){const el=moving;moving=null;el.classList.remove('moving');
+ const vis=[...document.querySelectorAll('#arches .arch')].map(e=>e.dataset.tid);
+ CFG.tiles=vis.concat((CFG.tiles||[]).filter(t=>!vis.includes(t)));localStorage.setItem('cfg',JSON.stringify(CFG));toast('Ordre enregistré · تم حفظ الترتيب')}
+function rowEdges(P){P.classList.toggle('more-l',P.scrollLeft>4);P.classList.toggle('more-r',P.scrollLeft+P.clientWidth<P.scrollWidth-4)}
+function rowTo(P,el){const m=P.clientWidth*.1,l=el.offsetLeft-P.offsetLeft,r=l+el.offsetWidth;
+ if(l-m<P.scrollLeft)P.scrollLeft=Math.max(0,l-m);else if(r+m>P.scrollLeft+P.clientWidth)P.scrollLeft=r+m-P.clientWidth}
+$('arches').addEventListener('scroll',()=>rowEdges($('arches')));addEventListener('resize',()=>rowEdges($('arches')));
+function move(dir){const sc=scope();
+ const list=sc!==$('tv')?[...sc.querySelectorAll('.f')]:[...$('tv').querySelectorAll('.f')].filter(e=>!$('picker').contains(e)&&!$('meteo').contains(e)&&!$('reglages').contains(e));
+ if(!cur||!list.includes(cur)){setFocus(list.find(e=>e.classList.contains('arch'))||list[0]);return}
+ if(dir==='right'&&cur.classList.contains('country')){focusFirstCard();return}
+ if(dir==='left'&&cur.classList.contains('card')&&cur===[...cur.parentNode.children].find(c=>Math.abs(c.getBoundingClientRect().top-cur.getBoundingClientRect().top)<4)){setFocus(document.querySelector('.country.sel'));return}
+ const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
+ for(const e of list){if(e===cur)continue;const q=e.getBoundingClientRect();if(!q.width)continue;const x=q.left+q.width/2,y=q.top+q.height/2;const dx=x-cx,dy=y-cy;let p,s;
+  const same=Math.abs(dy)<(r.height+q.height)/2;if(dir==='left'){if(dx>-2||!same)continue;p=-dx;s=Math.abs(dy)}if(dir==='right'){if(dx<2||!same)continue;p=dx;s=Math.abs(dy)}
+  if(dir==='up'){if(dy>-2)continue;p=-dy;s=Math.abs(dx)}if(dir==='down'){if(dy<2)continue;p=dy;s=Math.abs(dx)}
+  const score=(dir==='left'||dir==='right')?p+s*4:p*3+s;if(score<bs){bs=score;best=e}}
+ if(best)setFocus(best)}
+function ok(){if(cur)cur.click()}
+function back(){if($('reglages').classList.contains('open'))closeCfg(firstRun&&!CFG.done);else if($('meteo').classList.contains('open'))closeMeteo();else if($('picker').classList.contains('open'))closePicker()}
+window.onKey=k=>{if(ytOpen()){ytKey(k);return}
+ if(PL.classList.contains('open')){playerKey(k);return}
+ if(moving){if(k==='left'||k==='right')moveTile(k==='left'?-1:1);else if(k==='ok'||k==='okLong'||k==='back')endMove();return}
+ if(k==='okLong'&&cur&&cur.classList.contains('arch')){startMove(cur);return}
+ if((k==='left'||k==='right')&&cur&&cur.classList.contains('r-row')&&$('reglages').classList.contains('open')){cfgStep(cur.dataset.k,k==='left'?-1:1);return}if(k==='ok')ok();else if(k==='okLong'){if(cur&&cur.classList.contains('card')&&pmode!=='series')toggleFav(cur.dataset.id,cur);else ok()}else if(k==='back')back();else move(k)};
+window.onBack=back;
+window.onHome=()=>{closeYt();closePlayer();$('meteo').classList.remove('open');$('reglages').classList.remove('open');if($('picker').classList.contains('open'))$('picker').classList.remove('open','series');setFocus(document.querySelector('.arch'));tick();refreshWeather()};
+/* Décodeur vidéo : la box n'en a qu'un nombre limité. Quand on part dans une autre appli (Shahid…), on rend celui du fond,
+   sinon l'appli le lui reprend et le fond retombe en décodage logiciel, quasi figé. Au retour, on recharge la vidéo. */
+function freeBg(){V.pause();V.removeAttribute('src');V.load()}
+function reloadBg(){freeBg();per=null;vidBad=false;showBg()}
+let away=false;
+window.onPauseApp=()=>{closeYt();away=true;clearTimeout(bgT);if(!PL.classList.contains('open'))freeBg()};
+window.onResumeApp=()=>{away=false;tick();if(PL.classList.contains('open')){PV.play().catch(()=>{});return}
+ clearTimeout(bgT);bgT=setTimeout(()=>{if(away)return;if(V.classList.contains('on')||vidBad||!V.getAttribute('src'))reloadBg();else if(period()!==per)showBg()},400);
+ if(Date.now()-lastWx>15*60e3)refreshWeather()};
+/* Garde-fou : si le fond saccade (images perdues ou vidéo qui n'avance pas), on le recharge pour récupérer le décodeur matériel. */
+let wd=null,wdBad=0,wdLast=0;
+let wdStop=0;
+setInterval(()=>{if(away||PL.classList.contains('open')||document.hidden||!V.classList.contains('on')){wd=null;wdBad=0;wdStop=0;return}
+ if(V.paused||V.readyState<3||!V.getAttribute('src')){wd=null;if(++wdStop>=2){wdStop=0;console.log('FOND arrêté → relance');reloadBg()}return}
+ wdStop=0;
+ const q=V.getVideoPlaybackQuality?V.getVideoPlaybackQuality():null,now=performance.now(),s={t:V.currentTime,at:now,d:q?q.droppedVideoFrames:0,n:q?q.totalVideoFrames:0};
+ if(wd){let dt=s.t-wd.t;if(dt<0)dt+=V.duration||0;const speed=dt/((now-wd.at)/1e3),n=s.n-wd.n,drop=n>0?(s.d-wd.d)/n:0;
+  const bad=speed<.7||drop>.3;wdBad=bad?wdBad+1:0;
+  if(wdBad>=2&&now-wdLast>12e4){wdLast=now;wdBad=0;console.log('FOND saccadé (vitesse '+speed.toFixed(2)+', pertes '+Math.round(drop*100)+' %) → rechargement');reloadBg();wd=null;return}}
+ wd=s},8e3);
+document.addEventListener('focusin',e=>{if(e.target&&e.target!==document.body&&e.target.blur)e.target.blur()},true);
+addEventListener('keydown',e=>{const m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'ok',Escape:'back',Backspace:'back'}[e.key];if(m){e.preventDefault();window.onKey(m)}});
+/* Souris : on ne suit le survol que si la souris a vraiment bougé. Quand une rangée défile sous un pointeur immobile,
+   le navigateur envoie un « survol » fantôme qui volait le focus de la télécommande. */
+let mouseAt=0;document.addEventListener('mousemove',e=>{if(e.movementX||e.movementY)mouseAt=Date.now()},true);
+document.addEventListener('mouseover',e=>{if(Date.now()-mouseAt>300)return;const el=e.target.closest('.f');if(el&&scope().contains(el))setFocus(el)});
+
+/* ---------- Heure, date, salutation ---------- */
+const fmt=(tz,o,l)=>new Date().toLocaleString(l||'fr-FR',{timeZone:tz,...o});
+function tick(){
+ $('t-fr').textContent=fmt(CITY.fr.tz,{hour:'2-digit',minute:'2-digit'});
+ $('t-sy').textContent=fmt(CITY.sy.tz,{hour:'2-digit',minute:'2-digit'});
+ $('d-fr').textContent=fmt(CITY.fr.tz,{weekday:'long',day:'numeric',month:'long'});
+ $('d-sy').textContent=fmt(CITY.sy.tz,{weekday:'long',day:'numeric',month:'long'},CITY.sy.loc);
+ const h=parseInt(fmt('Europe/Paris',{hour:'2-digit',hour12:false}),10)%24;
+ const [gf,ga]=h<5||h>=18?['Bonsoir','مساء الخير']:h<12?['Bonjour','صباح الخير']:['Bon après-midi','نهارك سعيد'];
+ $('g-fr').textContent=gf;$('g-ar').textContent=ga}
+
+/* ---------- Météo (Open-Meteo, sans clé) ---------- */
+let lastWx=0,sun={rise:8*60+30,set:17*60+5},sunDay='';
+function refreshWeather(){
+ [['w-fr',CITY.fr.la,CITY.fr.lo,encodeURIComponent(CITY.fr.tz)],['w-sy',CITY.sy.la,CITY.sy.lo,encodeURIComponent(CITY.sy.tz)]].forEach(([id,la,lo,tz])=>
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&timezone=${tz}&forecast_days=1`)
+  .then(r=>r.json()).then(j=>{$(id).innerHTML=`${wxIcon(j.current.weather_code,j.current.is_day)}${Math.round(j.current.temperature_2m)}°`;lastWx=Date.now();
+   if(id==='w-fr'){const m=x=>{const [a,b]=x.split('T')[1].split(':').map(Number);return a*60+b};sun={rise:m(j.daily.sunrise[0]),set:m(j.daily.sunset[0])};sunDay=j.daily.sunrise[0].slice(0,10)}})
+  .catch(()=>setTimeout(refreshWeather,60e3)))}
+
+/* ---------- Écran météo (clic sur une horloge) ---------- */
+const WXT=c=>c===0?['Ciel dégagé','سماء صافية']:c===1?['Plutôt dégagé','صافٍ غالبًا']:c===2?['Quelques nuages','غائم جزئيًا']:c===3?['Couvert','غائم']:
+ c<=48?['Brouillard','ضباب']:c<=57?['Bruine','رذاذ']:c<=65?[c===61?'Petite pluie':c===65?'Forte pluie':'Pluie','مطر']:c<=67?['Pluie verglaçante','مطر متجمد']:
+ c<=77?['Neige','ثلج']:c<=82?['Averses','زخات مطر']:c<=86?['Averses de neige','زخات ثلج']:c===95?['Orage','عاصفة رعدية']:['Orage et grêle','عاصفة مع برد'];
+const MTINT=(c,day)=>!day?'#1b2440':c<=1?'#5a4218':c<=3?'#3a3326':c<=48?'#34332f':c<=67||(c>=80&&c<=82)?'#1f3346':c<=86?'#3a4250':'#2a2440';
+let mCity='fr';let mCache={};
+function openMeteo(c){mCity=c||mCity;$('meteo').classList.add('open');
+ document.querySelectorAll('.m-tab').forEach(t=>t.onclick=()=>showMeteo(t.dataset.c));
+ setFocus(document.querySelector(`.m-tab[data-c="${mCity}"]`));showMeteo(mCity)}
+function closeMeteo(){$('meteo').classList.remove('open');setFocus(document.querySelectorAll('.clock')[mCity==='sy'?1:0])}
+function showMeteo(c){mCity=c;document.querySelectorAll('.m-tab').forEach(t=>t.classList.toggle('sel',t.dataset.c===c));
+ const C=CITY[c],k=c,hit=mCache[k];
+ if(hit&&Date.now()-hit.at<10*60e3){drawMeteo(c,hit.j);return}
+ if(!hit)$('m-main').innerHTML='<div class="m-load">Chargement… · <span class="ar">جارٍ التحميل…</span></div>';else drawMeteo(c,hit.j);
+ fetch(`https://api.open-meteo.com/v1/forecast?latitude=${C.la}&longitude=${C.lo}&timezone=${encodeURIComponent(C.tz)}&forecast_days=7`+
+  '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m'+
+  '&hourly=temperature_2m,weather_code,precipitation_probability,is_day'+
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max')
+ .then(r=>r.json()).then(j=>{mCache[k]={j,at:Date.now()};if(mCity===c&&$('meteo').classList.contains('open'))drawMeteo(c,j)})
+ .catch(()=>{if(!mCache[k])$('m-main').innerHTML='<div class="m-load">Pas de connexion à la météo pour l’instant · <span class="ar">الطقس غير متاح حاليًا</span></div>'})}
+function drawMeteo(c,j){const C=CITY[c],cu=j.current,d=j.daily,h=j.hourly,R=Math.round;
+ const [df,da]=WXT(cu.weather_code);$('meteo').style.setProperty('--mt',MTINT(cu.weather_code,cu.is_day));
+ const hm=x=>x.split('T')[1].slice(0,5);
+ $('m-sub').innerHTML=`${C.fr} · <span class="ar">${C.ar}</span> — mis à jour à ${hm(cu.time)}`;
+ // heure par heure : les 24 prochaines heures, toutes les 2 heures
+ let i0=h.time.findIndex(t=>t.slice(0,13)===cu.time.slice(0,13));if(i0<0)i0=0;
+ let hours='';for(let n=0;n<12;n++){const i=i0+n*2;if(i>=h.time.length)break;const p=h.precipitation_probability[i];
+  hours+=`<div class="m-h${n?'':' now'}"><div class="hh">${n?h.time[i].slice(11,13)+' h':'Maint.'}</div>${wxIcon(h.weather_code[i],h.is_day[i])}<div class="tt">${R(h.temperature_2m[i])}°</div><div class="m-rain">${p>=20?'💧 '+p+' %':''}</div></div>`}
+ // 7 jours
+ const lo=Math.min(...d.temperature_2m_min),hi=Math.max(...d.temperature_2m_max),span=Math.max(1,hi-lo);
+ let days='';d.time.forEach((t,i)=>{const dt=new Date(t+'T12:00:00Z');
+  const fr=i===0?'Aujourd’hui':i===1?'Demain':dt.toLocaleDateString('fr-FR',{weekday:'long',timeZone:'UTC'});
+  const ar=i===0?'اليوم':i===1?'غدًا':dt.toLocaleDateString('ar-SY',{weekday:'long',timeZone:'UTC'});
+  const a=d.temperature_2m_min[i],b=d.temperature_2m_max[i],p=d.precipitation_probability_max[i];
+  days+=`<div class="m-d${i?'':' today'}"><div class="dn">${fr[0].toUpperCase()+fr.slice(1)}</div><div class="da ar">${ar}</div>${wxIcon(d.weather_code[i],1)}
+   <div class="mx">${R(b)}°<span class="mn">${R(a)}°</span></div><div class="m-bar"><i style="left:${(a-lo)/span*100}%;width:${Math.max(6,(b-a)/span*100)}%"></i></div><div class="m-rain">${p>=20?'💧 '+p+' %':''}</div></div>`});
+ const uv=d.uv_index_max[0];
+ $('m-main').innerHTML=`<div class="m-body">
+  <div class="m-now"><div class="big"><div class="ic">${wxIcon(cu.weather_code,cu.is_day)}</div><div class="t">${R(cu.temperature_2m)}°</div></div>
+   <div class="desc">${df}<span class="ar">${da}</span></div>
+   <div class="mm">Aujourd’hui : max ${R(d.temperature_2m_max[0])}° · min ${R(d.temperature_2m_min[0])}°</div>
+   <div class="m-facts">
+    <div class="m-fact"><div class="l"><span>Ressenti</span><span class="ar">الإحساس</span></div><div class="v">${R(cu.apparent_temperature)}°</div></div>
+    <div class="m-fact"><div class="l"><span>Vent</span><span class="ar">الرياح</span></div><div class="v">${R(cu.wind_speed_10m)} km/h</div></div>
+    <div class="m-fact"><div class="l"><span>Humidité</span><span class="ar">الرطوبة</span></div><div class="v">${R(cu.relative_humidity_2m)} %</div></div>
+    <div class="m-fact"><div class="l"><span>Soleil</span><span class="ar">الشمس</span></div><div class="v">☀ ${hm(d.sunrise[0])} – ${hm(d.sunset[0])}</div></div>
+   </div></div>
+  <div class="m-right"><div><div class="m-sec"><span>Les prochaines heures</span><span class="ar">الساعات القادمة</span></div><div class="m-hours">${hours}</div></div>
+   <div><div class="m-sec"><span>Les 7 prochains jours</span><span class="ar">الأيام السبعة القادمة</span></div><div class="m-days">${days}</div></div></div></div>`;
+ // l'horloge de l'accueil profite de la mise à jour
+ $(c==='fr'?'w-fr':'w-sy').innerHTML=`${wxIcon(cu.weather_code,cu.is_day)}${R(cu.temperature_2m)}°`}
+document.querySelectorAll('.clock').forEach((el,i)=>{el.classList.add('f');el.dataset.row='0';
+ el.insertAdjacentHTML('beforeend','<div class="hint"><span>OK : la météo</span><span class="ar">الطقس</span></div>');el.onclick=()=>openMeteo(i?'sy':'fr')});
+
+/* ---------- Fond selon le moment de la journée ---------- */
+const CREDIT={
+ 'aube-entree':'Bernard Gagnon · CC BY-SA 3.0','aube-reflet':'Johan · CC BY 2.0','citadelle-jour':'Bernard Gagnon · CC BY-SA 3.0',
+ 'jour-entree':'Alper Çuğun · CC BY 2.0','jour-tour':'paslotte · CC BY-SA 2.0','jour-nuages':'م. م. ر. زين العابدين · CC BY-SA 4.0','jour-bastion':'Unsplash',
+ 'soir-orange':'yeowatzup · CC BY 2.0','soir-dore':'yeowatzup · CC BY 2.0','soir-entree':'Hussam.shibli · CC BY-SA 4.0','citadelle-soir':'Hosam.surgeon · CC BY-SA 3.0','soir-pont':'Danielle Barnes · Unsplash',
+ 'nuit-illuminee':'Herbert Frank · CC BY 2.0','citadelle-nuit':'Xvlun · CC BY-SA 2.5','citadelle-nuit2':'Pbatikh · CC BY-SA 4.0','vid:soir-citadelle':'metin cengiz · Pexels'};
+/* Ce qui passe à chaque moment de la journée. Ajoutez vos photos dans img/ (et leur auteur dans CREDIT). */
+const SETS={aube:['aube-entree','aube-reflet','citadelle-jour'],
+ jour:['citadelle-jour','jour-entree','jour-tour','jour-nuages','jour-bastion'],
+ soir:['vid:soir-citadelle','soir-orange','soir-dore','soir-entree','citadelle-soir','soir-pont'],
+ nuit:['nuit-illuminee','citadelle-nuit','citadelle-nuit2']};
+/* Autres fonds : photos libres de Syrie et du Liban (img/, auteurs dans CREDITS.md). [lieu, lieu en arabe, auteur · licence] */
+const PHOTOS={
+ "damas-1":["Takiyya as-Sulaymaniyya, Damas", "التكية السليمانية، دمشق", "Bernard Gagnon · CC BY-SA 3.0"],
+ "damas-2":["Takiyya as-Sulaymaniyya, Damas", "التكية السليمانية، دمشق", "Varun Shiv Kapur · CC BY 2.0"],
+ "damas-3":["Mosquée des Omeyyades, Damas", "الجامع الأموي، دمشق", "Vyacheslav Argenberg · CC BY 4.0"],
+ "damas-4":["Mosquée des Omeyyades, Damas", "الجامع الأموي، دمشق", "Vyacheslav Argenberg · CC BY 4.0"],
+ "damas-5":["Mosquée des Omeyyades, Damas", "الجامع الأموي، دمشق", "Vyacheslav Argenberg · CC BY 4.0"],
+ "damas-7":["Mosquée des Omeyyades le soir, Damas", "الجامع الأموي مساءً، دمشق", "Dr. Ondřej Havelka (cestovatel) · CC BY-SA 4.0"],
+ "damas-8":["Damas vue du Qassioun", "دمشق من قاسيون", "Mohamadmahfod · CC BY-SA 4.0"],
+ "damas-9":["L’épée de Damas, place des Omeyyades", "السيف الدمشقي، ساحة الأمويين", "حماده سميسم · CC BY-SA 4.0"],
+ "damas-10":["Place des Omeyyades, Damas", "ساحة الأمويين، دمشق", "Bernard Gagnon · CC BY-SA 3.0"],
+ "damas-11":["Souk Al-Hamidiyya, Damas", "سوق الحميدية، دمشق", "James Gordon from Los Angeles, California, USA · CC BY 2.0"],
+ "damas-12":["Palais Azem, Damas", "قصر العظم، دمشق", "Bassel Khabbaz · CC BY-SA 4.0"],
+ "damas-13":["Vieille ville et mont Qassioun, Damas", "دمشق القديمة وجبل قاسيون", "Mohamad Emad Basha · CC BY-SA 4.0"],
+ "damas-14":["Bab Touma, Damas", "باب توما، دمشق", "Dosseman · CC BY-SA 4.0"],
+ "damas-15":["Le mont Qassioun la nuit, Damas", "جبل قاسيون ليلاً، دمشق", "Wurzelgnohm · CC0"],
+ "beyrouth-1":["Rochers de Raouché, Beyrouth", "صخرة الروشة، بيروت", "Vyacheslav Argenberg · CC BY 4.0"],
+ "beyrouth-2":["Rochers de Raouché, Beyrouth", "صخرة الروشة، بيروت", "Vyacheslav Argenberg · CC BY 4.0"],
+ "beyrouth-3":["Rochers de Raouché, Beyrouth", "صخرة الروشة، بيروت", "Elgaard · CC BY-SA 3.0"],
+ "beyrouth-4":["Corniche de Beyrouth", "كورنيش بيروت", "Vyacheslav Argenberg · CC BY 4.0"],
+ "beyrouth-5":["Mosquée Mohammad al-Amin, Beyrouth", "جامع محمد الأمين، بيروت", "Habibhelou · CC BY-SA 4.0"],
+ "beyrouth-7":["Mosquée Mohammad al-Amin la nuit, Beyrouth", "جامع محمد الأمين ليلاً، بيروت", "ansam61 (Panoramio) · CC BY 3.0"],
+ "beyrouth-8":["Centre-ville de Beyrouth", "وسط بيروت", "Salih Igde · CC BY-SA 2.0"],
+ "beyrouth-9":["Zaitunay Bay, Beyrouth", "خليج الزيتونة، بيروت", "husseinabd (Flickr) · CC BY 2.0"],
+ "beyrouth-10":["Place des Martyrs, Beyrouth", "ساحة الشهداء، بيروت", "yeowatzup · CC BY 2.0"],
+ "beyrouth-11":["La Corniche, Beyrouth", "كورنيش بيروت", "Wusel007 · CC BY-SA 3.0"],
+ "beyrouth-12":["Place de l'Étoile, Beyrouth", "ساحة النجمة، بيروت", "TorbeyCharbel · CC BY 4.0"],
+ "beyrouth-13":["Zaitunay Bay la nuit, Beyrouth", "خليج الزيتونة ليلاً، بيروت", "husseinabdallah (Flickr) · CC BY 2.0"],
+ "liban-1":["Port de Byblos", "مرفأ جبيل", "Elias zaghrini · CC BY-SA 4.0"],
+ "liban-2":["Byblos", "جبيل", "Jerzy Strzelecki · CC BY-SA 3.0"],
+ "liban-3":["Temple de Bacchus, Baalbek", "معبد باخوس، بعلبك", "Vyacheslav Argenberg · CC BY 4.0"],
+ "liban-5":["Château de la mer, Saïda", "قلعة صيدا البحرية", "Choinowski · CC BY-SA 4.0"],
+ "liban-6":["Château de la mer, Saïda", "قلعة صيدا البحرية", "Assil.arajy · CC BY-SA 3.0"],
+ "liban-7":["Vallée de la Qadisha", "وادي قاديشا", "Vyacheslav Argenberg · CC BY 4.0"],
+ "liban-8":["Cèdres de Dieu", "أرز الرب", "Vyacheslav Argenberg · CC BY 4.0"],
+ "liban-9":["Cèdres de Dieu", "أرز الرب", "Jerzy Strzelecki · CC BY-SA 3.0"],
+ "liban-10":["Citadelle Saint-Gilles, Tripoli", "قلعة طرابلس", "Amalmc · CC BY-SA 3.0"],
+ "liban-11":["Baie de Jounieh depuis Harissa", "خليج جونية من حريصا", "Mahmoudalrawi · CC BY-SA 3.0"],
+ "liban-12":["Baie de Jounieh la nuit", "خليج جونية ليلاً", "Serge Melki · CC BY 2.0"],
+ "liban-13":["Notre-Dame du Liban, Harissa", "سيدة لبنان، حريصا", "Paul Saad · CC BY-SA 4.0"],
+ "liban-14":["Palais de Beiteddine", "قصر بيت الدين", "Peripitus · CC BY-SA 3.0"],
+ "liban-15":["Port de Tyr", "ميناء صور", "Vyacheslav Argenberg · CC BY 4.0"],
+ "liban-16":["Grotte de Jeita", "مغارة جعيتا", "Dennis Chanter · CC BY 4.0"],
+ "syrie-1":["Norias de Hama", "نواعير حماة", "Bernard Gagnon · CC BY-SA 3.0"],
+ "syrie-2":["Norias de Hama", "نواعير حماة", "Vyacheslav Argenberg · CC BY 4.0"],
+ "syrie-3":["Krak des Chevaliers", "قلعة الحصن", "Ergo, recadrée par Nev1 · CC BY 2.0"],
+ "syrie-4":["Krak des Chevaliers", "قلعة الحصن", "Vyacheslav Argenberg · CC BY 4.0"],
+ "syrie-5":["Temple de Bel, Palmyre (avant 2015)", "معبد بل، تدمر", "Bernard Gagnon · CC BY-SA 3.0"],
+ "syrie-8":["Maaloula", "معلولا", "Dan (Bruxelles) · CC BY-SA 2.0"],
+ "syrie-9":["Théâtre de Bosra", "مسرح بصرى", "Dosseman · CC BY-SA 4.0"],
+ "syrie-10":["Apamée", "أفاميا", "Bernard Gagnon · CC BY-SA 3.0"],
+ "syrie-11":["Basilique Saint-Siméon", "كنيسة القديس سمعان العمودي", "Bernard Gagnon · CC BY-SA 3.0"],
+ "syrie-12":["Île d'Arwad", "جزيرة أرواد", "Dosseman · CC BY-SA 4.0"],
+ "syrie-13":["Côte de Lattaquié", "شاطئ اللاذقية", "Ahmad Ahmad · CC BY-SA 3.0"]};
+const THEMES={"damas":{"jour":["damas-9","damas-10","damas-3","damas-11","damas-1","damas-12","damas-13","damas-14","damas-4","damas-5","damas-2"],"nuit":["damas-7","damas-8","damas-15"]},"beyrouth":{"jour":["beyrouth-10","beyrouth-3","beyrouth-11","beyrouth-5","beyrouth-12","beyrouth-1","beyrouth-2","beyrouth-4"],"nuit":["beyrouth-7","beyrouth-8","beyrouth-9","beyrouth-13"]},"liban":{"jour":["liban-1","liban-2","liban-3","liban-5","liban-6","liban-7","liban-8","liban-9","liban-10","liban-11","liban-13","liban-14","liban-15"],"nuit":["liban-12","liban-16"]},"syrie":{"jour":["syrie-1","syrie-2","syrie-3","syrie-4","syrie-5","syrie-8","syrie-9","syrie-10","syrie-11","syrie-12","syrie-13"],"nuit":[]}};
+const bgList=p=>{const T=THEMES[CFG.bg];if(T)return p==='nuit'&&T.nuit.length?T.nuit:T.jour;
+ return CFG.bg==='photos'?SETS[p].filter(n=>!n.startsWith('vid:')):SETS[p]};
+const forced=new URLSearchParams(location.search).get('p');
+const nowMin=()=>{const [h,m]=fmt('Europe/Paris',{hour:'2-digit',minute:'2-digit',hour12:false}).split(':').map(Number);return (h%24)*60+m};
+function period(){if(forced&&SETS[forced])return forced;const t=nowMin();
+ if(t>=sun.rise-50&&t<sun.rise+100)return'aube';if(t>=sun.rise+100&&t<sun.set-100)return'jour';if(t>=sun.set-100&&t<sun.set+40)return'soir';return'nuit'}
+let per=null,idx=0,kb=0,front=0,bgT=0,vidBad=false;const L=[$('bgA'),$('bgB')],V=$('bgV');
+const credit=n=>{if(!n){$('credit').textContent='';return}const P=PHOTOS[n];if(P){$('credit').textContent=`${P[0]} · ${P[1]} — Photo : ${P[2]}`;return}$('credit').textContent=!CREDIT[n]?'':'Citadelle d’Alep · قلعة حلب — '+(n.startsWith('vid:')?'Vidéo':'Photo')+' : '+CREDIT[n]};
+function nextBg(ms){clearTimeout(bgT);bgT=setTimeout(showBg,ms)}
+function showBg(){if(away)return;const p=period();
+ $('tv').classList.toggle('uni',CFG.bg==='uni');
+ if(CFG.bg==='uni'){if(p!==per){per=p;setLife(p)}L.forEach(l=>l.classList.remove('on'));if(V.classList.contains('on')||V.getAttribute('src')){V.classList.remove('on');freeBg()}credit('');return}
+ const list=bgList(p);
+ if(p!==per){per=p;idx=list.findIndex(n=>n.startsWith('vid:'));if(idx<0)idx=Math.floor(Math.random()*list.length);setLife(p)}
+ else idx=(idx+1)%list.length;
+ const name=list[idx%list.length];
+ if(name.startsWith('vid:')&&!vidBad){const f=name.slice(4);
+  const fail=e=>{if(away||(e&&e.name==='AbortError'))return;   // lecture interrompue par un rechargement : pas une vraie panne
+   vidBad=true;V.classList.remove('on');V.removeAttribute('src');nextBg(300);setTimeout(()=>{vidBad=false},10*60e3)};
+  V.onerror=fail;
+  if(!V.src.endsWith(`vid/${f}.mp4`)){V.poster=`vid/${f}.jpg`;V.src=`vid/${f}.mp4`}
+  const ok=()=>{V.classList.add('on');L.forEach(l=>l.classList.remove('on'));credit(name);nextBg(72e3)};
+  const pr=V.play();if(pr&&pr.then)pr.then(ok,fail);else ok();return}
+ const src=name.startsWith('vid:')?`vid/${name.slice(4)}.jpg`:`img/${name}.jpg`;
+ const nx=L[1-front],pv=L[front];const img=new Image();
+ img.onload=()=>{nx.className='bg';void nx.offsetWidth;nx.style.backgroundImage=`url(${src})`;nx.classList.add('on','kb'+(kb++%3));placeStars(nx,name,img);pv.classList.remove('on');front=1-front;
+  if(V.classList.contains('on')){V.classList.remove('on');setTimeout(()=>{if(!V.classList.contains('on'))V.pause()},4e3)}
+  credit(name)};img.src=src;nextBg(28e3)}
+
+/* ---------- Un peu de vie : oiseaux le jour, étoiles et lueurs la nuit ---------- */
+const LIFE=$('life'),rnd=(a,b)=>a+Math.random()*(b-a);let birdT=0,lifeP=null;
+const BIRD='<svg viewBox="0 0 40 16"><path d="M0,9 Q10,0 20,10 Q30,0 40,9 Q30,4 20,14 Q10,4 0,9Z" fill="rgba(28,20,14,.78)"/></svg>';
+function flock(){if(lifeP==='nuit')return;const W=innerWidth,H=innerHeight,ltr=Math.random()<.5,n=Math.round(rnd(3,7)),y0=rnd(.06,.26)*H,dur=rnd(22e3,32e3),sz=rnd(16,30);
+ for(let i=0;i<n;i++){const b=document.createElement('div');b.className='bird';const s=sz*rnd(.75,1.15);b.style.width=s+'px';b.style.height=s*.4+'px';
+  b.innerHTML=BIRD;b.firstChild.style.setProperty('--f',rnd(.32,.55).toFixed(2)+'s');LIFE.appendChild(b);
+  const dx=-i*rnd(30,55),dy=(i%2?1:-1)*i*rnd(8,16),xa=ltr?-80+dx:W+80-dx,xb=ltr?W+80+dx:-80-dx+0,ya=y0+dy,yb=y0+dy+rnd(-.12,.05)*H,flip=ltr?1:-1;
+  const a=b.animate([{transform:`translate(${xa}px,${ya}px) scaleX(${flip})`,opacity:0},{opacity:.85,offset:.08},
+   {transform:`translate(${(xa+xb)/2}px,${(ya+yb)/2+rnd(-30,30)}px) scaleX(${flip})`,opacity:.85,offset:.5},{opacity:.85,offset:.92},
+   {transform:`translate(${xb}px,${yb}px) scaleX(${flip})`,opacity:0}],{duration:dur+i*400,easing:'linear',delay:i*rnd(80,260)});
+  a.onfinish=()=>b.remove()}}
+function birds(){clearTimeout(birdT);if(lifeP!=='nuit'){flock();birdT=setTimeout(birds,rnd(35e3,70e3))}}
+function placeStars(el,name,img){el.querySelectorAll('.star').forEach(e=>e.remove());const P=(window.STARS||{})[name];if(!P)return;
+ const W=el.offsetWidth,H=el.offsetHeight,iw=img.naturalWidth,ih=img.naturalHeight,k0=Math.max(W/iw,H/ih),ox=(W-iw*k0)*.5,oy=(H-ih*k0)*.45;
+ for(const [x,y] of P){const e=document.createElement('div');e.className='star';e.style.left=(ox+x/100*iw*k0)+'px';e.style.top=(oy+y/100*ih*k0)+'px';
+  const k=rnd(.5,1.2);e.style.transform=`scale(${k.toFixed(2)})`;e.style.setProperty('--d',rnd(3,8).toFixed(1)+'s');e.style.setProperty('--w',(-rnd(0,8)).toFixed(1)+'s');e.style.setProperty('--o',rnd(.4,.95).toFixed(2));el.appendChild(e)}}
+function setLife(p){lifeP=p;const night=p==='nuit';
+ LIFE.querySelectorAll('.haze').forEach(h=>{h.classList.toggle('on',night||p==='aube');
+  h.style.background=night?'radial-gradient(ellipse,rgba(255,190,120,.10),rgba(255,190,120,0) 70%)':'radial-gradient(ellipse,rgba(255,245,235,.16),rgba(255,245,235,0) 70%)'});
+ LIFE.querySelector('.glow').classList.toggle('on',night);
+ clearTimeout(birdT)}  // plus d'oiseaux : la vidéo suffit
+
+/* ---------- Écran Personnaliser ---------- */
+let D=null;
+const cycle=(arr,i,d)=>(i+d+arr.length)%arr.length;
+function cfgStep(k,d){if(!D)return;
+ if(k==='fr')D.fr=FR_CITIES[cycle(FR_CITIES,Math.max(0,FR_CITIES.findIndex(c=>c[0]===D.fr)),d)][0];
+ if(k==='ar')D.ar=AR_CITIES[cycle(AR_CITIES,Math.max(0,AR_CITIES.findIndex(c=>c[0]===D.ar)),d)][0];
+ if(k==='bg')D.bg=BGS[cycle(BGS,Math.max(0,BGS.findIndex(b=>b[0]===D.bg)),d)][0];
+ drawCfg()}
+const GALL=[...new Set(CH.map(c=>c.g))];
+function drawPays(){const A=$('r-pays');if(!A||!D)return;
+ if(!A.children.length)GALL.forEach(g=>{const c0=CH.find(c=>c.g===g),n=CH.filter(c=>c.g===g).length,e=document.createElement('div');
+  e.className='r-app f';e.dataset.g=g;
+  e.innerHTML=`<div class="sw">${IC.check}</div><div class="nm">${g}<span class="ar">${c0.ga}</span><i>${n} chaînes</i></div>`;
+  e.onclick=()=>{const h=(D.hide||[]).slice(),i=h.indexOf(g);
+   if(i>=0)h.splice(i,1);else{if(h.length>=GALL.length-1){toast('Gardez au moins un pays · اتركوا بلدًا واحدًا على الأقل');return}h.push(g)}
+   D.hide=h;drawPays()};A.append(e)});
+ A.querySelectorAll('.r-app').forEach(e=>e.classList.toggle('on',!(D.hide||[]).includes(e.dataset.g)))}
+function drawCfg(){drawPays();const f=FR_CITIES.find(c=>c[0]===D.fr)||FR_CITIES[0],a=AR_CITIES.find(c=>c[0]===D.ar)||AR_CITIES[0],K=COUNTRY[a[4]],b=BGS.find(x=>x[0]===D.bg)||BGS[0];
+ const row=(k,lf,la,v,va,n)=>{const e=document.querySelector(`.r-row[data-k="${k}"]`);
+  e.innerHTML=`<div class="l"><span>${lf}</span><span class="ar">${la}</span></div><div class="v"><span class="arr" data-d="-1">◀</span><div style="flex:1">${v}<span class="ar">${va}</span>${n?`<div class="n">${n}</div>`:''}</div><span class="arr" data-d="1">▶</span></div>`;
+  e.querySelectorAll('.arr').forEach(x=>x.onclick=ev=>{ev.stopPropagation();setFocus(e);cfgStep(k,+x.dataset.d)});e.onclick=()=>cfgStep(k,1)};
+ row('fr','Ville en France · heure et météo','مدينتكم في فرنسا',f[0],f[1]);
+ row('ar','Ville en '+K.fr+' · heure et météo','المدينة في '+K.ar,a[0],a[1],'Syrie ou Liban · سوريا أو لبنان');
+ row('bg','Fond d’écran','الخلفية',b[1],b[2],b[3]);
+ const A=$('r-apps');if(!A.children.length){
+  const opts=[{p:'series',n:'Séries',ar:'مسلسلات',sub:'sources gratuites',tv:true},...installedList().slice().sort((x,y)=>(y.tv-x.tv)||x.n.localeCompare(y.n))];
+  opts.forEach(x=>{const k=x.p==='series'?null:knownFor(x.p),e=document.createElement('div');e.className='r-app f';e.dataset.id=x.p;
+   const ar=x.ar||(k&&k.ar)||'',sub=x.sub||(x.tv?'':'appli mobile');
+   e.innerHTML=`<div class="sw"></div><div class="nm">${k?k.fr:x.n}${ar?`<span class="ar">${ar}</span>`:''}${sub?`<i>${sub}</i>`:''}</div>`;
+   e.onclick=()=>{const i=D.tiles.indexOf(x.p);if(i>=0)D.tiles.splice(i,1);else D.tiles.push(x.p);drawCfg()};A.append(e)})}
+ A.querySelectorAll('.r-app').forEach(e=>{const i=D.tiles.indexOf(e.dataset.id);e.classList.toggle('on',i>=0);e.querySelector('.sw').textContent=i>=0?i+1:''})}
+let cfgFrom=null;
+function openCfg(first){D=JSON.parse(JSON.stringify(CFG));cfgFrom=cur;readInst();$('r-apps').innerHTML='';
+ $('r-hello').innerHTML=first?'Bienvenue ! Choisissez vos deux villes, vos applis et votre fond. Tout se change plus tard avec le raccourci « Personnaliser ».<span class="ar" dir="rtl">أهلًا وسهلًا! اختاروا مدينتيكم وتطبيقاتكم والخلفية. يمكن تغيير كل شيء لاحقًا من «تخصيص».</span>':'';
+ $('reglages').classList.add('open');drawCfg();setFocus(document.querySelector('.r-row'))}
+function closeCfg(save){$('reglages').classList.remove('open');
+ if(save){const bgWas=CFG.bg;CFG=Object.assign(D,{done:true});localStorage.setItem('cfg',JSON.stringify(CFG));
+  setCities();mCache={};drawApps();tick();refreshWeather();if(CFG.bg!==bgWas)reloadBg();toast('Enregistré · تم الحفظ')}
+ D=null;setFocus(cfgFrom&&document.body.contains(cfgFrom)?cfgFrom:document.querySelector('.arch')||document.querySelector('.sc'))}
+$('r-save').onclick=()=>closeCfg(true);
+
+/* ---------- Démarrage ---------- */
+drawPills();tick();refreshWeather();showBg();
+setInterval(tick,10e3);
+setInterval(()=>{refreshWeather()},30*60e3);
+setFocus(document.querySelector('.arch')||document.querySelector('.sc'));
+if(firstRun)openCfg(true);
+</script>
+</body>
+</html>

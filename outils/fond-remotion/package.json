@@ -1,0 +1,14 @@
+{
+  "name": "fond-citadelle",
+  "private": true,
+  "description": "Ciels du soir et de la nuit pour le fond animé de l'accueil Citadelle d'Alep (Remotion).",
+  "scripts": { "studio": "remotion studio src/index.ts" },
+  "dependencies": {
+    "@remotion/cli": "4.0.539",
+    "@remotion/light-leaks": "4.0.539",
+    "@remotion/noise": "4.0.539",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.539"
+  }
+}
