@@ -44,8 +44,9 @@ Ce qu'il y a à l'écran :
   retrouver les feuilletons du Ramadan dès leur mise en ligne.
 - **Pendant la lecture** : ◀ ▶ pour reculer ou avancer (10 s, puis 30 s, puis 1 min), ▲ ▼ pour la vidéo
   précédente ou suivante. Les sous-titres de l'auteur s'activent tout seuls : en français sur une vidéo en
-  arabe (la vidéo reçoit alors une pastille « FR »), en arabe sur une vidéo en français. La traduction
-  automatique de YouTube ne s'affiche pas dans le lecteur intégré de la box, elle n'est donc pas proposée.
+  arabe (la vidéo reçoit alors une pastille « FR »), en arabe sur une vidéo en français. Sinon l'appli
+  demande la traduction automatique de YouTube : YouTube la refuse aujourd'hui aux télés (seul youtube.com sur
+  ordinateur l'obtient), mais le jour où il l'ouvrira, elle s'affichera toute seule.
 - **YouTube sans compte.** Les séries et les chaînes dont le direct officiel est sur YouTube se lisent dans
   l'appli, avec le lecteur YouTube intégré, comme un invité : pas d'écran « Qui regarde ? », et rien ne se
   mélange avec les recommandations de votre profil.

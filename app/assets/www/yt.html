@@ -209,7 +209,7 @@ function drawEps(){screen='eps';show('s-eps');grid=$('e-g');cols=4;const x=sel,p
    tx=b.fr?`<div class="n vt">${esc(b.fr)}</div><div class="t">${esc(b.ar)}</div>`:`<div class="n vt ar1">${esc(b.ar)}</div><div class="t"></div>`}
   else tx=`<div class="n">${epFr(e)}<span class="ar">${epAr(e)}</span></div><div class="t">${esc(TT[e.v]||'')}</div>`;
   d.innerHTML=`<div class="th" style="background-image:url(https://i.ytimg.com/vi/${e.v}/mqdefault.jpg)"></div>
-   <div class="tx">${tx}</div>${p&&p.v===e.v?'<div class="badge">Reprendre · متابعة</div>':''}${FRV[e.v]?'<div class="frb">FR</div>':''}`;
+   <div class="tx">${tx}</div>${p&&p.v===e.v?'<div class="badge">Reprendre · متابعة</div>':''}${FRV[e.v]||(FRS.has(x.pl)&&!x.latest)?'<div class="frb">FR</div>':''}`;
   d.onclick=()=>play(k);grid.append(d)});
  const r=cur>=0?cur:(p?EPS.findIndex(e=>e.v===p.v):0);setFocus(Math.max(0,r))}
 
@@ -226,17 +226,24 @@ function seek(dir){const now=Date.now(),d=pInfo.duration||0;
 
 /* ---------- Sous-titres français : activés tout seuls s'ils existent ; la vidéo (et la série) reçoit la pastille FR ---------- */
 const FRV=store.get('ytfr',{}),FRP=store.get('ytfrp',{}),CAPA={},CAPD={};
+/* Séries dont on sait déjà qu'elles ont de vrais sous-titres français (liste YT_FR de series-yt.js) : pastille FR d'avance */
+const FRS=new Set(window.YT_FR||[]);FRS.forEach(pl=>FRP[pl]=1);
 function capAsk(){const e=EPS[cur];if(!e||live)return;cmd('loadModule',['captions'])}
-/* Sous-titres : en français sur une vidéo en arabe (ou autre langue), en arabe sur une vidéo en français,
-   quand l'auteur les a mis en ligne. (La traduction automatique de YouTube ne s'affiche pas dans le lecteur intégré de la box.) */
-function capInfo(c){const e=EPS[cur];if(!e||screen!=='play'||CAPD[e.v])return;const tl=c.tracklist||[];if(!tl.length)return;
- CAPD[e.v]=1;const titre=(pInfo.videoData&&pInfo.videoData.title)||'',
-  fr=/[a-zA-Zéèàç]/.test(titre)&&!/[\u0600-\u06FF]/.test(titre);   // titre sans arabe : vidéo en français
- const voulu=fr?'ar':'fr',v=tl.find(t=>new RegExp('^'+voulu).test(t.languageCode||'')&&t.kind!=='asr');
+/* Sous-titres : en français sur une vidéo en arabe (ou autre langue), en arabe sur une vidéo en français.
+   D'abord les vrais sous-titres de l'auteur. Sinon on demande la traduction automatique de YouTube : il la refuse
+   souvent aux télés (« trop de demandes ») mais l'accorde certains jours ; ces jours-là, elle s'affiche toute seule. */
+function capInfo(c){const e=EPS[cur];if(!e||screen!=='play'||CAPD[e.v])return;CAPD[e.v]=1;
+ const tl=c.tracklist||[],titre=(pInfo.videoData&&pInfo.videoData.video_id===e.v&&pInfo.videoData.title)||TT[e.v]||'',
+  fr=/[a-zA-Zéèàç]/.test(titre)&&!/[\u0600-\u06FF]/.test(titre),   // titre sans arabe : vidéo en français
+  voulu=fr?'ar':'fr',parle=fr?'fr':'ar',est=(t,l)=>new RegExp('^'+l).test(t.languageCode||''),
+  v=tl.find(t=>est(t,voulu)&&t.kind!=='asr');
  if(v&&voulu==='fr'){FRV[e.v]=1;if(sel&&!sel.latest){FRP[sel.pl]=1;store.set('ytfrp',FRP)}}else delete FRV[e.v];
- if(v){cmd('setOption',['captions','track',{languageCode:v.languageCode}]);bubble('Sous-titres '+(fr?'arabes · <span class="ar">ترجمة عربية</span>':'français · <span class="ar">ترجمة فرنسية</span>'))}
- else cmd('unloadModule',['captions']);
- store.set('ytfr',FRV)}
+ store.set('ytfr',FRV);
+ if(v){cmd('setOption',['captions','track',{languageCode:v.languageCode}]);bubble('Sous-titres '+(fr?'arabes · <span class="ar">ترجمة عربية</span>':'français · <span class="ar">ترجمة فرنسية</span>'));return}
+ if(CFG.music){cmd('unloadModule',['captions']);return}   // clips : pas de paroles traduites à la machine
+ const src=tl.find(t=>est(t,parle)&&t.kind!=='asr')||{languageCode:parle,kind:'asr'},
+  tr=Object.assign({},src,{translationLanguage:{languageCode:voulu,languageName:voulu==='fr'?'Français':'العربية'}});
+ [0,5000].forEach(ms=>setTimeout(()=>{if(EPS[cur]===e&&screen==='play')cmd('setOption',['captions','track',tr])},ms))}
 
 /* ---------- Musique : seulement des clips entiers (pas de teaser, coulisses, récap… ni de vidéo de moins de 100 s) ---------- */
 const BADT=/teaser|promo|trailer|\bsoon\b|subscribe|اشترك|\bbts\b|behind|making[\s-]*of|recap|snippet|coming\s*soon|reaction|interview|#?shorts|برومو|كواليس|إعلان|اعلان|تريلر|قريبا|مقابلة|لقاء|ملخص|مقطع/i;

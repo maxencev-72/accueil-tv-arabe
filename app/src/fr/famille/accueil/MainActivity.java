@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     private WebView yt;
     private FrameLayout root;
     private boolean longSent = false;
+    private boolean rebuilding = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,6 +84,19 @@ public class MainActivity extends Activity {
             return !HOST.equals(req.getUrl().getHost());
         }
 
+        /** L'affichage a été tué (souvent faute de mémoire quand une grosse appli tourne à côté) :
+         *  on reconstruit l'accueil au lieu de laisser toute l'appli planter. */
+        @Override
+        public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail d) {
+            android.util.Log.w("Citadelle", "affichage perdu, on reconstruit l'accueil");
+            if (view == yt) yt = null;
+            if (view == web) web = null;
+            root.removeView(view);
+            view.destroy();
+            if (!rebuilding) { rebuilding = true; root.post(() -> { rebuilding = false; recreate(); }); }
+            return true;
+        }
+
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
@@ -117,6 +131,9 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
         yt.setWebViewClient(new Client());
+        // Le lecteur YouTube (autre site, dans un cadre) garde ses cookies, comme dans Chrome : sinon il n'a pas ses sous-titres
+        android.webkit.CookieManager.getInstance().setAcceptCookie(true);
+        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(yt, true);
         yt.setWebChromeClient(new android.webkit.WebChromeClient() {
             @Override
             public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
@@ -140,6 +157,7 @@ public class MainActivity extends Activity {
         w.stopLoading();
         w.loadUrl("about:blank");
         w.destroy();
+        if (web == null) return;
         web.setVisibility(View.VISIBLE);
         web.onResume();
         web.requestFocus();
