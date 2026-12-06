@@ -41,7 +41,8 @@ Ce qu'il y a à l'écran :
 - **Enfants** : des chaînes éducatives officielles (Ahlan Simsim, Learn with Zakaria, Adam wa Mishmish,
   Nat Geo Abu Dhabi…).
 - **Nouveautés** : les producteurs de séries ; leurs nouvelles vidéos sont rangées toutes seules par série,
-  toute l'année, pour retrouver les nouveaux feuilletons dès leur mise en ligne.
+  toute l'année, pour retrouver les nouveaux feuilletons dès leur mise en ligne, et les séries du Ramadan
+  pendant le mois de Ramadan.
 - **Pendant la lecture** : ◀ ▶ pour reculer ou avancer (10 s, puis 30 s, puis 1 min), ▲ ▼ pour la vidéo
   précédente ou suivante. Les sous-titres de l'auteur s'activent tout seuls : en français sur une vidéo en
   arabe (la vidéo reçoit alors une pastille « FR »), en arabe sur une vidéo en français. Sinon l'appli

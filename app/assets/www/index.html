@@ -838,7 +838,8 @@ const SERIES=[
  {k:'e',fr:'Taha Kids',ar:'طه للأطفال',sub:'Chants éducatifs',t:'طه',c:'#7a4ab0',ytu:'UC-JxDEXTveaA4yWXxKVZaJg'},
  {k:'e',fr:'Majid Kids',ar:'ماجد',sub:'Le magazine Majid',t:'ماجد',c:'#c03a3a',ytu:'UCrvTAKeiHkB-ZTKxVBtk48A'},
  {k:'e',fr:'Nat Geo Abu Dhabi',ar:'ناشيونال جيوغرافيك',sub:'Nature et sciences',t:'NG',c:'#c9a400',ytu:'UCLiTe0aOHShx7hXGyqZ9UIw'},
- /* Nouveautés : les producteurs ; leurs nouvelles vidéos sont rangées toutes seules par série, toute l'année (yt.html, mode ramadan) */
+ /* Nouveautés : les producteurs ; leurs nouvelles vidéos sont rangées toutes seules par série, toute l'année,
+    et pendant le Ramadan on y retrouve les nouvelles séries du Ramadan (yt.html, mode ramadan) */
  {k:'r',fr:'Golden Line',ar:'غولدن لاين',sub:'Producteur syrien',t:'GL',c:'#a07a1f',ytu:'UCyaYjMo5HeeTygGrKvLZssw'},
  {k:'r',fr:'Bab al-Hara',ar:'باب الحارة',sub:'Bassam al-Malla',t:'باب',c:'#8a5a2b',ytu:'UCeUui1Xrc7LGxyBy8h-vo_w'},
  {k:'r',fr:'Shoof Drama 2',ar:'شوف دراما ٢',sub:'Séries syriennes',t:'٢',c:'#b3261e',ytu:'UC25ZB5ZMqLQwxFDV9FHvF8g'},
@@ -846,6 +847,8 @@ const SERIES=[
  {k:'r',fr:'Kaband Media',ar:'قبنض ميديا',sub:'Producteur syrien',t:'قبنض',c:'#1f4e5f',ytu:'UChRKhwNy90n-UMGrJGny3Fg'},
  {k:'r',fr:'Phoenix Pictures',ar:'فينيكس بيكتشرز',sub:'Producteur libanais',t:'PH',c:'#7a2e5c',ytu:'UCwpO-KilkXz4RYuugJmeKvw'},
  {k:'r',fr:'MTV Lebanon',ar:'إم تي في لبنان',sub:'Séries libanaises',t:'MTV',c:'#c8102e',ytu:'UCnkTo_wMqGtLiA4xX7roORg'}];
+/* mois de Ramadan d'après le calendrier hégirien (umm al-qura) */
+const isRamadan=()=>{try{return new Intl.DateTimeFormat('fr-u-ca-islamic-umalqura',{month:'numeric'}).format(new Date()).replace(/\D/g,'')==='9'}catch(e){return false}};
 let serK='s',serP=null;const SERK=[['s','Séries','مسلسلات'],['r','Nouveautés','جديد'],['y','Youtubeurs','يوتيوبرز'],['m','Musique','موسيقى'],['e','Enfants','أطفال']];
 const SPAYS=[['sy','Syrie','سوريا','#2e6b3f'],['lb','Liban','لبنان','#b3261e'],['jo','Jordanie','الأردن','#1f5f7a'],
  ['eg','Égypte','مصر','#9c7a1f'],['iq','Irak','العراق','#6b2a5c'],['ps','Palestine','فلسطين','#3a6b2a'],
@@ -871,7 +874,7 @@ function drawSeries(){const K=SERK.find(z=>z[0]===serK),G=$('grid'),word=serK===
   P.forEach(([p,fr,ar,c])=>{const n=SERIES.filter(x=>x.k===serK&&x.p===p).length;
    const d=card(c,ar,fr,ar,n+word);d.dataset.p=p;d.onclick=()=>{serP=p;drawSeries();focusFirstCard()}});return}
  const L=SERIES.filter(x=>(x.k||'s')===serK&&(serK==='s'||serK==='e'||serK==='r'||x.p===serP)),Pn=serP&&SPAYS.find(z=>z[0]===serP);
- $('cname').innerHTML=K[1]+(Pn?' · '+Pn[1]:'')+'<span class="ar">'+K[2]+(Pn?' · '+Pn[2]:'')+'</span>';$('count').textContent=serK!=='r'?L.length+word:'Les nouveaux épisodes des producteurs, rangés par série · أحدث الحلقات';
+ $('cname').innerHTML=K[1]+(Pn?' · '+Pn[1]:'')+'<span class="ar">'+K[2]+(Pn?' · '+Pn[2]:'')+'</span>';$('count').textContent=serK!=='r'?L.length+word:(isRamadan()?'Ramadan Moubarak · les séries du Ramadan, rangées par série · رمضان كريم':'Les nouveaux épisodes, rangés par série · au Ramadan, les séries du Ramadan · أحدث الحلقات');
  L.forEach(x=>{card(x.c||Pn[3],x.t,x.fr,x.ar,x.sub).onclick=()=>goSeries(x)})}
 /* Retour dans une liste de chaînes d'un pays : on revient aux pays */
 function seriesUp(){if(pmode!=='series'||!serP)return false;const p=serP;serP=null;drawSeries();setFocus(document.querySelector(`.card[data-p="${p}"]`)||document.querySelector('.card'));return true}
