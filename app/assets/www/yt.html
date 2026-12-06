@@ -227,11 +227,15 @@ function seek(dir){const now=Date.now(),d=pInfo.duration||0;
 /* ---------- Sous-titres français : activés tout seuls s'ils existent ; la vidéo (et la série) reçoit la pastille FR ---------- */
 const FRV=store.get('ytfr',{}),FRP=store.get('ytfrp',{}),CAPA={},CAPD={};
 function capAsk(){const e=EPS[cur];if(!e||live)return;cmd('loadModule',['captions'])}
+/* Sous-titres : en français sur une vidéo en arabe (ou autre langue), en arabe sur une vidéo en français,
+   quand l'auteur les a mis en ligne. (La traduction automatique de YouTube ne s'affiche pas dans le lecteur intégré de la box.) */
 function capInfo(c){const e=EPS[cur];if(!e||screen!=='play'||CAPD[e.v])return;const tl=c.tracklist||[];if(!tl.length)return;
- CAPD[e.v]=1;const fr=tl.find(t=>/^fr/.test(t.languageCode||'')&&t.kind!=='asr');
- if(fr){FRV[e.v]=1;if(sel&&!sel.latest){FRP[sel.pl]=1;store.set('ytfrp',FRP)}
-  cmd('setOption',['captions','track',{languageCode:fr.languageCode}]);bubble('Sous-titres français activés · <span class="ar">ترجمة فرنسية</span>')}
- else{delete FRV[e.v];cmd('unloadModule',['captions'])}   // pas de français : pas de sous-titres imposés
+ CAPD[e.v]=1;const titre=(pInfo.videoData&&pInfo.videoData.title)||'',
+  fr=/[a-zA-Zéèàç]/.test(titre)&&!/[\u0600-\u06FF]/.test(titre);   // titre sans arabe : vidéo en français
+ const voulu=fr?'ar':'fr',v=tl.find(t=>new RegExp('^'+voulu).test(t.languageCode||'')&&t.kind!=='asr');
+ if(v&&voulu==='fr'){FRV[e.v]=1;if(sel&&!sel.latest){FRP[sel.pl]=1;store.set('ytfrp',FRP)}}else delete FRV[e.v];
+ if(v){cmd('setOption',['captions','track',{languageCode:v.languageCode}]);bubble('Sous-titres '+(fr?'arabes · <span class="ar">ترجمة عربية</span>':'français · <span class="ar">ترجمة فرنسية</span>'))}
+ else cmd('unloadModule',['captions']);
  store.set('ytfr',FRV)}
 
 /* ---------- Musique : seulement des clips entiers (pas de teaser, coulisses, récap… ni de vidéo de moins de 100 s) ---------- */

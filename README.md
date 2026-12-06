@@ -28,7 +28,7 @@ Ce qu'il y a à l'écran :
   140 séries complètes, chacune avec son image.
 - **Les youtubeurs connus, par pays**, dans une rubrique « Youtubeurs » de la tuile « Divertissement » : on choisit
   le pays (Syrie, Liban, Jordanie, Égypte, Irak, Palestine), puis le youtubeur. Pas de chaînes de jeux vidéo. En Syrie : Barhom Maarawi et
-  ses frères, Shadi, Mazen, Majd Alzakout, Fatima Tellawi (affaires criminelles)… Leurs dernières vidéos,
+  ses frères, Shadi Bird (et ses lives), Mazen, Majd Alzakout, Fatima Tellawi (affaires criminelles), Duha Ali… Leurs dernières vidéos,
   sans compte et sans les « shorts ».
 - **La musique du Moyen-Orient, par pays**, dans une rubrique « Musique » : 260 artistes,
   des grands noms d'hier aux artistes d'aujourd'hui (Fairuz, Farid Al Atrash, Fadel Shaker,
@@ -43,8 +43,9 @@ Ce qu'il y a à l'écran :
 - **Ramadan** : les producteurs de séries ; leurs nouvelles vidéos sont rangées toutes seules par série, pour
   retrouver les feuilletons du Ramadan dès leur mise en ligne.
 - **Pendant la lecture** : ◀ ▶ pour reculer ou avancer (10 s, puis 30 s, puis 1 min), ▲ ▼ pour la vidéo
-  précédente ou suivante. Les sous-titres français s'activent tout seuls quand la vidéo en a, et la vidéo
-  reçoit une pastille « FR ».
+  précédente ou suivante. Les sous-titres de l'auteur s'activent tout seuls : en français sur une vidéo en
+  arabe (la vidéo reçoit alors une pastille « FR »), en arabe sur une vidéo en français. La traduction
+  automatique de YouTube ne s'affiche pas dans le lecteur intégré de la box, elle n'est donc pas proposée.
 - **YouTube sans compte.** Les séries et les chaînes dont le direct officiel est sur YouTube se lisent dans
   l'appli, avec le lecteur YouTube intégré, comme un invité : pas d'écran « Qui regarde ? », et rien ne se
   mélange avec les recommandations de votre profil.
@@ -342,7 +343,7 @@ French-Lebanese families:
   7-day forecast from Open-Meteo, with no API key;
 - the apps already installed on your box, picked from a list on first launch and shown as stone arches;
 - 143 free live channels (Arabic, plus two Kurdish channels from Syria) from iptv-org and Free-TV, each one tested, sorted by country or by theme, filtered by the countries you choose, with 6 favourites and ▲▼ zapping;
-- an "Entertainment" tile (Divertissement / ترفيه) with legal sources of Syrian and Lebanese drama (about 140 full series from the producers' official YouTube channels), plus well-known YouTubers and 260 Middle Eastern music artists sorted by country (full music videos only, and the official albums of legends such as Sabah Fakhri or Umm Kulthum), educational kids' channels, and a Ramadan section that sorts producers' new uploads by series; during playback, left/right seeks and French subtitles turn on by themselves when available;
+- an "Entertainment" tile (Divertissement / ترفيه) with legal sources of Syrian and Lebanese drama (about 140 full series from the producers' official YouTube channels), plus well-known YouTubers and 260 Middle Eastern music artists sorted by country (full music videos only, and the official albums of legends such as Sabah Fakhri or Umm Kulthum), educational kids' channels, and a Ramadan section that sorts producers' new uploads by series; during playback, left/right seeks and the uploader's subtitles turn on by themselves when available (French on Arabic videos, Arabic on French ones);
 - YouTube channels and full series play inside the app through the official embedded player, with no account (no "Who's watching?" screen): pick the series, then the episode; episodes are put back in order, the next one starts by itself, and the app remembers where you stopped;
 - reorder the app tiles with a long press on OK, then ◀ ▶;
 - the Aleppo Citadel as a background that follows the time of day, or 52 free-licensed photos of Damascus, Beirut, Lebanon and Syria.
