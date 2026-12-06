@@ -838,7 +838,7 @@ const SERIES=[
  {k:'e',fr:'Taha Kids',ar:'طه للأطفال',sub:'Chants éducatifs',t:'طه',c:'#7a4ab0',ytu:'UC-JxDEXTveaA4yWXxKVZaJg'},
  {k:'e',fr:'Majid Kids',ar:'ماجد',sub:'Le magazine Majid',t:'ماجد',c:'#c03a3a',ytu:'UCrvTAKeiHkB-ZTKxVBtk48A'},
  {k:'e',fr:'Nat Geo Abu Dhabi',ar:'ناشيونال جيوغرافيك',sub:'Nature et sciences',t:'NG',c:'#c9a400',ytu:'UCLiTe0aOHShx7hXGyqZ9UIw'},
- /* Ramadan : les producteurs ; leurs nouvelles vidéos sont rangées par série (yt.html, mode ramadan) */
+ /* Nouveautés : les producteurs ; leurs nouvelles vidéos sont rangées toutes seules par série, toute l'année (yt.html, mode ramadan) */
  {k:'r',fr:'Golden Line',ar:'غولدن لاين',sub:'Producteur syrien',t:'GL',c:'#a07a1f',ytu:'UCyaYjMo5HeeTygGrKvLZssw'},
  {k:'r',fr:'Bab al-Hara',ar:'باب الحارة',sub:'Bassam al-Malla',t:'باب',c:'#8a5a2b',ytu:'UCeUui1Xrc7LGxyBy8h-vo_w'},
  {k:'r',fr:'Shoof Drama 2',ar:'شوف دراما ٢',sub:'Séries syriennes',t:'٢',c:'#b3261e',ytu:'UC25ZB5ZMqLQwxFDV9FHvF8g'},
@@ -846,9 +846,7 @@ const SERIES=[
  {k:'r',fr:'Kaband Media',ar:'قبنض ميديا',sub:'Producteur syrien',t:'قبنض',c:'#1f4e5f',ytu:'UChRKhwNy90n-UMGrJGny3Fg'},
  {k:'r',fr:'Phoenix Pictures',ar:'فينيكس بيكتشرز',sub:'Producteur libanais',t:'PH',c:'#7a2e5c',ytu:'UCwpO-KilkXz4RYuugJmeKvw'},
  {k:'r',fr:'MTV Lebanon',ar:'إم تي في لبنان',sub:'Séries libanaises',t:'MTV',c:'#c8102e',ytu:'UCnkTo_wMqGtLiA4xX7roORg'}];
-let serK='s',serP=null;const SERK=[['s','Séries','مسلسلات'],['r','Ramadan','رمضان'],['y','Youtubeurs','يوتيوبرز'],['m','Musique','موسيقى'],['e','Enfants','أطفال']];
-/* mois de Ramadan d'après le calendrier hégirien (umm al-qura) */
-const isRamadan=()=>{try{return new Intl.DateTimeFormat('fr-u-ca-islamic-umalqura',{month:'numeric'}).format(new Date()).replace(/\D/g,'')==='9'}catch(e){return false}};
+let serK='s',serP=null;const SERK=[['s','Séries','مسلسلات'],['r','Nouveautés','جديد'],['y','Youtubeurs','يوتيوبرز'],['m','Musique','موسيقى'],['e','Enfants','أطفال']];
 const SPAYS=[['sy','Syrie','سوريا','#2e6b3f'],['lb','Liban','لبنان','#b3261e'],['jo','Jordanie','الأردن','#1f5f7a'],
  ['eg','Égypte','مصر','#9c7a1f'],['iq','Irak','العراق','#6b2a5c'],['ps','Palestine','فلسطين','#3a6b2a'],
  ['kh','Golfe','الخليج','#1f6f6f'],['mx','Mix · labels','ميكس','#6a4a2a']];
@@ -873,7 +871,7 @@ function drawSeries(){const K=SERK.find(z=>z[0]===serK),G=$('grid'),word=serK===
   P.forEach(([p,fr,ar,c])=>{const n=SERIES.filter(x=>x.k===serK&&x.p===p).length;
    const d=card(c,ar,fr,ar,n+word);d.dataset.p=p;d.onclick=()=>{serP=p;drawSeries();focusFirstCard()}});return}
  const L=SERIES.filter(x=>(x.k||'s')===serK&&(serK==='s'||serK==='e'||serK==='r'||x.p===serP)),Pn=serP&&SPAYS.find(z=>z[0]===serP);
- $('cname').innerHTML=K[1]+(Pn?' · '+Pn[1]:'')+'<span class="ar">'+K[2]+(Pn?' · '+Pn[2]:'')+'</span>';$('count').textContent=serK!=='r'?L.length+word:isRamadan()?'Ramadan Moubarak · les nouveaux épisodes, rangés par série':'Au prochain Ramadan, les nouvelles séries apparaîtront ici toutes seules';
+ $('cname').innerHTML=K[1]+(Pn?' · '+Pn[1]:'')+'<span class="ar">'+K[2]+(Pn?' · '+Pn[2]:'')+'</span>';$('count').textContent=serK!=='r'?L.length+word:'Les nouveaux épisodes des producteurs, rangés par série · أحدث الحلقات';
  L.forEach(x=>{card(x.c||Pn[3],x.t,x.fr,x.ar,x.sub).onclick=()=>goSeries(x)})}
 /* Retour dans une liste de chaînes d'un pays : on revient aux pays */
 function seriesUp(){if(pmode!=='series'||!serP)return false;const p=serP;serP=null;drawSeries();setFocus(document.querySelector(`.card[data-p="${p}"]`)||document.querySelector('.card'));return true}
@@ -980,12 +978,53 @@ function move(dir){const sc=scope();
  if(best)setFocus(best)}
 function ok(){if(cur)cur.click()}
 function back(){if($('reglages').classList.contains('open'))closeCfg(firstRun&&!CFG.done);else if($('meteo').classList.contains('open'))closeMeteo();else if($('picker').classList.contains('open')){if(!seriesUp())closePicker()}}
-window.onKey=k=>{if(ytNative)return;if(ytOpen()){ytKey(k);return}
+window.onKey=k=>{if(ytNative)return;if(majKey(k))return;if(ytOpen()){ytKey(k);return}
  if(PL.classList.contains('open')){playerKey(k);return}
  if(moving){if(k==='left'||k==='right')moveTile(k==='left'?-1:1);else if(k==='ok'||k==='okLong'||k==='back')endMove();return}
  if(k==='okLong'&&cur&&cur.classList.contains('arch')){startMove(cur);return}
  if((k==='left'||k==='right')&&cur&&cur.classList.contains('r-row')&&$('reglages').classList.contains('open')){cfgStep(cur.dataset.k,k==='left'?-1:1);return}if(k==='ok')ok();else if(k==='okLong'){if(cur&&cur.classList.contains('card')&&pmode!=='series')toggleFav(cur.dataset.id,cur);else ok()}else if(k==='back')back();else move(k)};
-window.onBack=back;
+window.onBack=()=>{if(majKey('back'))return;back()};
+/* Mise à jour : l'appli officielle regarde (au plus une fois par jour) s'il existe une version plus récente sur GitHub,
+   et la propose dans un bandeau. Rien n'est installé sans OK sur la télécommande puis la confirmation d'Android. */
+const MAJ_DEPOT='maxencev-72/accueil-tv-arabe';
+let maj=null;
+const verNum=v=>String(v||'').replace(/^v/,'').split('.').map(n=>parseInt(n,10)||0);
+const plusRecente=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false};
+const MAJ_T={
+ offre:p=>[`Nouvelle version ${maj.tag} de Citadelle (${maj.mo} Mo)<br><small>OK : installer · Retour : plus tard</small>`,`نسخة جديدة ${maj.tag} من التطبيق<br><small>OK للتثبيت · رجوع لاحقًا</small>`],
+ telechargement:p=>[`Téléchargement de la mise à jour… ${p} %`,`جارٍ تنزيل التحديث… ${p}٪`],
+ installation:p=>['Installation : confirmez sur l’écran d’Android','التثبيت: أكّدوا على شاشة أندرويد'],
+ autoriser:p=>['Autorisez Citadelle à installer des applis (écran qui vient de s’ouvrir), puis revenez<br><small>OK : continuer · Retour : plus tard</small>','اسمحوا للتطبيق بتثبيت التطبيقات ثم ارجعوا<br><small>OK للمتابعة · رجوع لاحقًا</small>'],
+ reglage:p=>['Dans les réglages d’Android, autorisez Citadelle à installer des applis<br><small>OK : réessayer · Retour : fermer</small>','اسمحوا للتطبيق بتثبيت التطبيقات من الإعدادات'],
+ erreur:p=>['La mise à jour n’a pas pu se faire<br><small>OK : réessayer · Retour : fermer</small>','تعذّر التحديث<br><small>OK لإعادة المحاولة · رجوع للإغلاق</small>'],
+ annule:p=>['Mise à jour annulée<br><small>OK : réessayer · Retour : fermer</small>','أُلغي التحديث<br><small>OK لإعادة المحاولة · رجوع للإغلاق</small>'],
+ invalide:p=>['Le fichier reçu n’est pas la bonne appli : mise à jour annulée<br><small>Retour : fermer</small>','الملف غير صالح، أُلغي التحديث'],
+ refus:p=>MAJ_T.erreur(p),
+ fini:p=>['Mise à jour installée','تم التحديث']};
+function majAffiche(etat,p){if(!maj)return;maj.etat=etat;let b=$('maj');
+ if(!b){b=document.createElement('div');b.id='maj';b.setAttribute('role','alertdialog');
+  b.style.cssText='position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);z-index:9999;background:rgba(22,15,8,.95);border:2px solid #d4a94a;border-radius:20px;padding:24px 40px;color:#fff;font-size:26px;line-height:1.45;text-align:center;box-shadow:0 12px 48px rgba(0,0,0,.65);max-width:78vw';
+  document.body.append(b)}
+ const [fr,ar]=(MAJ_T[etat]||MAJ_T.erreur)(p);b.innerHTML=fr+'<div class="ar" dir="rtl" style="margin-top:8px">'+ar+'</div>'}
+function majFerme(){const b=$('maj');if(b)b.remove()}
+/* tant que le bandeau est là, il prend toutes les touches */
+function majKey(k){if(!maj||!$('maj'))return false;const e=maj.etat;
+ if(k==='back'){if(e==='telechargement'||e==='installation')return true;
+  if(e==='offre'||e==='autoriser')localStorage.majPlusTard=maj.tag+'|'+Date.now();majFerme();return true}
+ if(k==='ok'&&['offre','autoriser','reglage','erreur','annule','refus'].includes(e)){majAffiche('telechargement',0);BR.miseAJour(maj.url)}
+ return true}
+window.majEtat=(e,p)=>{if(maj&&$('maj'))majAffiche(e,p)};
+async function majCherche(){try{
+ if(!(BR&&BR.officielle&&BR.miseAJour&&BR.officielle())||$('maj'))return;
+ if(away||PL.classList.contains('open')||ytOpen()||ytNative)return;        // pas pendant une vidéo : on réessaiera
+ const jour=new Date().toDateString();if(localStorage.majJour===jour)return;
+ const r=await fetch('https://api.github.com/repos/'+MAJ_DEPOT+'/releases/latest',{cache:'no-store'});if(!r.ok)return;
+ localStorage.majJour=jour;const d=await r.json(),tag=String(d.tag_name||'').replace(/^v/,'');
+ const a=(d.assets||[]).find(x=>/\.apk$/i.test(x.name));if(!a||!plusRecente(tag,BR.version()))return;
+ const pt=(localStorage.majPlusTard||'').split('|');if(pt[0]===tag&&Date.now()-(+pt[1]||0)<7*864e5)return;   // « plus tard » : on redemande 7 jours après
+ if(away||PL.classList.contains('open')||ytOpen()||ytNative){localStorage.removeItem('majJour');return}
+ maj={tag,url:a.browser_download_url,mo:Math.round(a.size/1e6)};majAffiche('offre',0)}catch(e){}}
+setTimeout(majCherche,30e3);setInterval(majCherche,3600e3);
 window.onHome=()=>{closeYt();closePlayer();$('meteo').classList.remove('open');$('reglages').classList.remove('open');if($('picker').classList.contains('open'))$('picker').classList.remove('open','series');setFocus(document.querySelector('.arch'));tick();refreshWeather()};
 /* Décodeur vidéo : la box n'en a qu'un nombre limité. Quand on part dans une autre appli (Shahid…), on rend celui du fond,
    sinon l'appli le lui reprend et le fond retombe en décodage logiciel, quasi figé. Au retour, on recharge la vidéo. */

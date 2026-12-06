@@ -40,8 +40,8 @@ Ce qu'il y a à l'écran :
   officiels (plus de 300 au total) : on choisit un album, puis la chanson.
 - **Enfants** : des chaînes éducatives officielles (Ahlan Simsim, Learn with Zakaria, Adam wa Mishmish,
   Nat Geo Abu Dhabi…).
-- **Ramadan** : les producteurs de séries ; leurs nouvelles vidéos sont rangées toutes seules par série, pour
-  retrouver les feuilletons du Ramadan dès leur mise en ligne.
+- **Nouveautés** : les producteurs de séries ; leurs nouvelles vidéos sont rangées toutes seules par série,
+  toute l'année, pour retrouver les nouveaux feuilletons dès leur mise en ligne.
 - **Pendant la lecture** : ◀ ▶ pour reculer ou avancer (10 s, puis 30 s, puis 1 min), ▲ ▼ pour la vidéo
   précédente ou suivante. Les sous-titres de l'auteur s'activent tout seuls : en français sur une vidéo en
   arabe (la vidéo reçoit alors une pastille « FR »), en arabe sur une vidéo en français. Sinon l'appli
@@ -213,7 +213,7 @@ puis de recompiler (voir plus bas).
 | donner un joli logo maison à une appli | `index.html`, liste `APPS` (le paquet Android se trouve dans l'adresse de l'appli sur le Play Store) |
 | mettre mes photos en fond | déposez-les dans `app/assets/www/img/`, puis ajoutez un thème dans `THEMES` (photos de jour, photos de nuit), le lieu et l'auteur dans `PHOTOS`, et son nom dans `BGS` |
 | ajouter des séries | `index.html`, liste `SERIES` (une appli, une chaîne YouTube ou un site) |
-| ajouter un youtubeur ou un artiste | `index.html`, liste `SERIES` : une ligne avec `k:'y'` (youtubeur) ou `k:'m'` (musique), le pays dans `p` (`sy`, `lb`, `jo`, `eg`, `iq`, `ps`, `kh` Golfe, `mx` labels) ; `k:'e'` pour Enfants, `k:'r'` pour Ramadan et l'identifiant de sa chaîne dans `ytu` (`UC…`) ; pour une légende sans chaîne de clips, `alb:'UC…'` et la liste de ses albums dans `series-yt.js` ; un nouveau pays s'ajoute dans `SPAYS` |
+| ajouter un youtubeur ou un artiste | `index.html`, liste `SERIES` : une ligne avec `k:'y'` (youtubeur) ou `k:'m'` (musique), le pays dans `p` (`sy`, `lb`, `jo`, `eg`, `iq`, `ps`, `kh` Golfe, `mx` labels) ; `k:'e'` pour Enfants, `k:'r'` pour Nouveautés et l'identifiant de sa chaîne dans `ytu` (`UC…`) ; pour une légende sans chaîne de clips, `alb:'UC…'` et la liste de ses albums dans `series-yt.js` ; un nouveau pays s'ajoute dans `SPAYS` |
 | ajouter une série complète d'une chaîne YouTube | `series-yt.js` : l'identifiant de la playlist, le titre en français et en arabe |
 | ajouter une chaîne qui n'est en direct que sur YouTube | `channels.js` : laissez `u` vide et mettez l'adresse de la chaîne dans `yt` (`https://www.youtube.com/channel/UC…/live`) |
 
@@ -292,6 +292,7 @@ app/
   assets/www/series-yt.js    les séries complètes proposées, par chaîne YouTube
   assets/www/img, vid        les fonds
 outils/                      pour fabriquer un fond vidéo animé (voir outils/README.md)
+outils/verifier-chaines.mjs  teste chaque chaîne : node outils/verifier-chaines.mjs (liste les chaînes muettes)
 captures/                    les images de ce README
 ```
 
@@ -326,6 +327,11 @@ Quelques détails qui ont demandé du travail :
 - Dans le lecteur YouTube intégré, une vidéo dont l'auteur a interdit l'intégration ne se lit pas : passez à la
   suivante avec ▶, ou ouvrez-la dans l'appli YouTube.
 - L'interface est en français et en arabe. Pour d'autres langues, les textes sont tous dans `index.html`.
+- **Mises à jour.** Depuis la 1.2.6, l'appli regarde une fois par jour sur GitHub s'il existe une version plus
+  récente (c'est la seule chose qu'elle envoie à GitHub). Si oui, un bandeau propose de l'installer : OK pour
+  installer, Retour pour plus tard. Android demande ensuite d'autoriser Citadelle à installer des applis,
+  une seule fois. Ce bandeau n'apparaît que dans l'appli publiée ici : une appli que vous compilez vous-même
+  avec votre propre clé ne peut pas s'installer par-dessus, elle ne le propose donc pas.
 
 ## Crédits et licence
 
@@ -344,7 +350,7 @@ French-Lebanese families:
   7-day forecast from Open-Meteo, with no API key;
 - the apps already installed on your box, picked from a list on first launch and shown as stone arches;
 - 145 free live channels (Arabic, plus two Kurdish channels from Syria) from iptv-org and Free-TV, each one tested, sorted by country or by theme, filtered by the countries you choose, with 6 favourites and ▲▼ zapping;
-- an "Entertainment" tile (Divertissement / ترفيه) with legal sources of Syrian and Lebanese drama (about 140 full series from the producers' official YouTube channels), plus well-known YouTubers and 260 Middle Eastern music artists sorted by country (full music videos only, and the official albums of legends such as Sabah Fakhri or Umm Kulthum), educational kids' channels, and a Ramadan section that sorts producers' new uploads by series; during playback, left/right seeks and the uploader's subtitles turn on by themselves when available (French on Arabic videos, Arabic on French ones);
+- an "Entertainment" tile (Divertissement / ترفيه) with legal sources of Syrian and Lebanese drama (about 140 full series from the producers' official YouTube channels), plus well-known YouTubers and 260 Middle Eastern music artists sorted by country (full music videos only, and the official albums of legends such as Sabah Fakhri or Umm Kulthum), educational kids' channels, and a "New episodes" section that sorts producers' new uploads by series all year round; during playback, left/right seeks and the uploader's subtitles turn on by themselves when available (French on Arabic videos, Arabic on French ones);
 - YouTube channels and full series play inside the app through the official embedded player, with no account (no "Who's watching?" screen): pick the series, then the episode; episodes are put back in order, the next one starts by itself, and the app remembers where you stopped;
 - reorder the app tiles with a long press on OK, then ◀ ▶;
 - the Aleppo Citadel as a background that follows the time of day, or 52 free-licensed photos of Damascus, Beirut, Lebanon and Syria.

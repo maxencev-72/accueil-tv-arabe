@@ -6,3 +6,4 @@ app/build/
 node_modules/
 outils/fond-remotion/out/
 .DS_Store
+outils/verification-chaines.txt

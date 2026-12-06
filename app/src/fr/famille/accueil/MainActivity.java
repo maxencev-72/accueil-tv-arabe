@@ -425,5 +425,31 @@ public class MainActivity extends Activity {
             try { getPackageManager().getPackageInfo(pkg, 0); return true; }
             catch (PackageManager.NameNotFoundException e) { return false; }
         }
+
+        /* Mise à jour depuis GitHub (voir MiseAJour.java) */
+        @JavascriptInterface
+        public String version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (PackageManager.NameNotFoundException e) { return ""; }
+        }
+
+        @JavascriptInterface
+        public boolean officielle() { return MiseAJour.officielle(MainActivity.this); }
+
+        @JavascriptInterface
+        public void miseAJour(final String url) {
+            if (!MiseAJour.officielle(MainActivity.this)) return;
+            if (!getPackageManager().canRequestPackageInstalls()) {
+                // Android demande d'autoriser l'appli à installer des mises à jour, une seule fois
+                runOnUiThread(() -> {
+                    try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
+                    catch (ActivityNotFoundException e) { js("window.majEtat&&majEtat('reglage',0)"); }
+                });
+                js("window.majEtat&&majEtat('autoriser',0)");
+                return;
+            }
+            MiseAJour.suivi = (etape, p) -> runOnUiThread(() -> js("window.majEtat&&majEtat('" + etape + "'," + p + ")"));
+            new Thread(() -> MiseAJour.lancer(getApplicationContext(), url)).start();
+        }
     }
 }

@@ -266,7 +266,7 @@ function durInfo(i){if(!CFG.music||screen!=='play'||live)return;const e=EPS[cur]
  const vid=i.videoData&&i.videoData.video_id||(pInfo.videoData&&pInfo.videoData.video_id);if(vid!==e.v)return;
  if(i.duration<100&&!SHORT[e.v]){SHORT[e.v]=1;store.set('ytshort',SHORT);if(cur+1<EPS.length)play(cur+1)}}
 
-/* ---------- Ramadan : les dernières vidéos d'un producteur, rangées toutes seules par série ---------- */
+/* ---------- Nouveautés : les dernières vidéos d'un producteur, rangées toutes seules par série ---------- */
 function serName(t){t=(t||'').replace(/#\S+/g,' ');let m=t.match(/^(.*?)(?:ال)?(?:حلقة|حلقه)\s*(?:رقم\s*)?\d/),n=m&&m[1];
  if(!n||!/[؀-ۿA-Za-z]{2}/.test(n)){m=t.match(/(?:حلقة|حلقه)\s*\d+\s*[-–|:]*\s*([^|｜]+)/);n=m&&m[1]}
  if(!n){m=t.match(/^(.*?)\s*(?:episode|ep\.?)\s*\d/i);n=m&&m[1]}
