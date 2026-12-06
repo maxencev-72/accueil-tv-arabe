@@ -343,7 +343,7 @@ French-Lebanese families:
 - two clocks with live weather (your French city plus a city in Syria or Lebanon), and a full hourly and
   7-day forecast from Open-Meteo, with no API key;
 - the apps already installed on your box, picked from a list on first launch and shown as stone arches;
-- 143 free live channels (Arabic, plus two Kurdish channels from Syria) from iptv-org and Free-TV, each one tested, sorted by country or by theme, filtered by the countries you choose, with 6 favourites and ▲▼ zapping;
+- 145 free live channels (Arabic, plus two Kurdish channels from Syria) from iptv-org and Free-TV, each one tested, sorted by country or by theme, filtered by the countries you choose, with 6 favourites and ▲▼ zapping;
 - an "Entertainment" tile (Divertissement / ترفيه) with legal sources of Syrian and Lebanese drama (about 140 full series from the producers' official YouTube channels), plus well-known YouTubers and 260 Middle Eastern music artists sorted by country (full music videos only, and the official albums of legends such as Sabah Fakhri or Umm Kulthum), educational kids' channels, and a Ramadan section that sorts producers' new uploads by series; during playback, left/right seeks and the uploader's subtitles turn on by themselves when available (French on Arabic videos, Arabic on French ones);
 - YouTube channels and full series play inside the app through the official embedded player, with no account (no "Who's watching?" screen): pick the series, then the episode; episodes are put back in order, the next one starts by itself, and the app remembers where you stopped;
 - reorder the app tiles with a long press on OK, then ◀ ▶;
